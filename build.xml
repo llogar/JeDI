@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  JeDI - open source Slovenian eOI javacard implementation
+  Copyright (C) 2026 Luka Logar
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<project name="JeDI" default="cap">
+    <description>JeDI - open source Slovenian eOI javacard implementation</description>
+    <property environment="env"/>
+    <property name="jc.sdks.dir" location="tools/oracle_javacard_sdks"/>
+    <property name="jc.sdks.commit" value="b8a59c0e76454a0c8542dc49cd8b442fa6fd100c"/>
+    <condition property="jc.kit.ready">
+        <or>
+            <isset property="env.JC_HOME"/>
+            <available file="${jc.sdks.dir}/jc305u3_kit/lib/api_classic.jar"/>
+        </or>
+    </condition>
+    <!-- Used unless JC_HOME is already set in the environment. -->
+    <property name="env.JC_HOME" location="${jc.sdks.dir}/jc305u3_kit"/>
+    <condition property="ant.javacard.jar.set"><isset property="env.ANT_JAVACARD_JAR"/></condition>
+    <!-- Used unless ANT_JAVACARD_JAR is already set in the environment. -->
+    <property name="env.ANT_JAVACARD_JAR" location="tools/ant-javacard.jar"/>
+
+    <target name="get-ant-javacard" unless="ant.javacard.jar.set"
+            description="Download the ant-javacard task into tools/ if missing">
+        <mkdir dir="tools"/>
+        <get src="https://github.com/martinpaljak/ant-javacard/releases/download/v26.11.25/ant-javacard.jar"
+             dest="${env.ANT_JAVACARD_JAR}" skipexisting="true"/>
+    </target>
+
+    <target name="get-jckit" unless="jc.kit.ready"
+            description="Clone the Java Card 3.0.5u3 SDK into tools/ if missing">
+        <delete dir="${jc.sdks.dir}"/>
+        <!-- The repository holds every SDK version; fetch only jc305u3_kit. -->
+        <exec executable="git" failonerror="true">
+            <arg line="clone --filter=blob:none --no-checkout https://github.com/martinpaljak/oracle_javacard_sdks.git"/>
+            <arg file="${jc.sdks.dir}"/>
+        </exec>
+        <exec executable="git" dir="${jc.sdks.dir}" failonerror="true">
+            <arg line="sparse-checkout set jc305u3_kit"/>
+        </exec>
+        <exec executable="git" dir="${jc.sdks.dir}" failonerror="true">
+            <arg line="-c advice.detachedHead=false checkout ${jc.sdks.commit}"/>
+        </exec>
+    </target>
+
+    <target name="cap" depends="get-ant-javacard, get-jckit">
+        <taskdef name="javacard" classname="pro.javacard.ant.JavaCard"
+                 classpath="${env.ANT_JAVACARD_JAR}"/>
+        <mkdir dir="build"/>
+        <delete dir="build/classes" quiet="true"/>
+        <mkdir dir="build/classes"/>
+        <javac srcdir="src" destdir="build/classes"
+               source="7" target="7" includeantruntime="false" fork="true">
+            <classpath>
+                <pathelement location="${env.JC_HOME}/lib/api_classic.jar"/>
+            </classpath>
+        </javac>
+        <!-- The bundled Ant task omits the generated package .exp from its
+             verifier export path. Run the SDK verifier explicitly below. -->
+        <javacard jckit="${env.JC_HOME}">
+            <cap output="build/jedi.cap" classes="build/classes"
+                 aid="E828BD080F" version="1.0" export="build/export" verify="false">
+                <applet class="si.llogar.jedi.JeDIApplet" aid="E828BD080F014E585030"/>
+            </cap>
+        </javacard>
+        <exec executable="${basedir}/tools/verify-cap.sh" failonerror="true">
+            <env key="JC_HOME" value="${env.JC_HOME}"/>
+        </exec>
+        <chmod file="build/jedi.cap" perm="600"/>
+
+        <delete file="build/eoi-alias.cap" quiet="true"/>
+        <delete dir="build/export-alias" quiet="true"/>
+    </target>
+</project>
