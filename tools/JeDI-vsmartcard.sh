@@ -183,8 +183,31 @@ EOF
     opensc-tool --list-readers
     send_create_apdu "$aid30"
     send_create_apdu "$aid31"
+    # The card manager is still selected after the installation. OpenSC's
+    # eoi driver sends GET DATA without SELECT, so power-cycle the card:
+    # on insertion the simulator selects the default applet ($aid30).
+    reinsert_card "$pid"
     echo "Both JeDI applet instances are installed. Stop the simulator with: $0 stop"
     print_motto
+}
+
+# Simulate card removal and insertion. VSmartCard toggles the card on
+# every SIGUSR2 and logs "Smartcard removed" / "Smartcard inserted".
+reinsert_card() {
+    local pid="$1" msg count
+    for msg in "Smartcard removed" "Smartcard inserted"; do
+        count=$(grep -c "$msg" "$log_file" || true)
+        kill -USR2 "$pid"
+        for _ in $(seq 1 50); do
+            (( $(grep -c "$msg" "$log_file" || true) > count )) && break
+            sleep 0.1
+        done
+        (( $(grep -c "$msg" "$log_file" || true) > count )) || {
+            echo "Simulator did not report \"$msg\"; see $log_file." >&2
+            return 1
+        }
+        sleep 0.5   # let pcscd notice the change
+    done
 }
 
 print_motto() {
