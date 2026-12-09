@@ -1,0 +1,72 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            61:57:7d:19:34:dc:4f:5f:89:e5:80:79:d7:85:fd:be:28:e3:75:a7
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: C=SI, O=Republika Slovenija, organizationIdentifier=VATSI-17659957, CN=SI-TRUST eID Root
+        Validity
+            Not Before: Mar 18 11:23:23 2022 GMT
+            Not After : Jun 15 23:59:59 2042 GMT
+        Subject: C=SI, O=Republika Slovenija, organizationIdentifier=VATSI-17659957, CN=SI-TRUST eID Visoka raven
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (384 bit)
+                pub:
+                    04:04:db:6c:09:c3:e7:f3:8c:1d:d2:74:f3:4b:87:
+                    31:a7:cb:e1:32:85:fb:2d:34:11:73:e7:6b:0b:21:
+                    5a:e0:74:68:60:a0:35:f2:39:6f:9d:19:11:df:e8:
+                    08:ad:68:62:c8:fd:a3:bd:6f:0f:49:12:5d:4b:ef:
+                    a6:ae:cf:2d:51:ec:09:ee:c5:04:5e:c0:f0:32:bc:
+                    db:2b:1b:f3:33:6b:65:5f:d5:4d:cf:e9:b7:fe:57:
+                    d2:cd:8e:6d:15:b8:fc
+                ASN1 OID: secp384r1
+                NIST CURVE: P-384
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:TRUE, pathlen:0
+            X509v3 Authority Key Identifier: 
+                5B:B2:C2:4B:5D:22:2C:B9:5B:68:B8:23:42:2F:AD:21:39:B7:D8:A2
+            Authority Information Access: 
+                CA Issuers - URI:http://si-trust-data.gov.si/crt/si-trust-eid-root.cer
+                OCSP - URI:http://si-trust-ocsp.gov.si/eid
+            X509v3 Certificate Policies: 
+                Policy: X509v3 Any Policy
+                  CPS: https://www.si-trust.gov.si/cps/
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://si-trust-data.gov.si/crl/si-trust-eid-root.crl
+
+            X509v3 Subject Key Identifier: 
+                5E:49:31:15:05:4D:FB:8F:0C:75:F9:56:6A:75:9A:A0:B6:C4:08:99
+            X509v3 Key Usage: critical
+                Certificate Sign, CRL Sign
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:64:02:30:68:b9:8a:39:fb:cb:55:43:32:e6:d2:2c:51:44:
+        8d:01:a7:c6:79:c4:6f:f5:00:0a:e0:40:84:3a:45:ee:61:ce:
+        b4:97:bb:91:22:b3:61:a4:82:a5:e1:1c:59:fe:4a:9d:02:30:
+        44:dc:69:fc:34:b4:ad:dd:dd:e3:4f:1f:58:c6:c2:4e:5a:3c:
+        f3:b5:25:09:64:8a:f9:53:68:72:5c:a3:f4:a7:81:35:74:68:
+        fb:92:72:db:3a:87:1f:a5:8e:9f:75:65
+-----BEGIN CERTIFICATE-----
+MIIDezCCAwKgAwIBAgIUYVd9GTTcT1+J5YB514X9vijjdacwCgYIKoZIzj0EAwMw
+YDELMAkGA1UEBhMCU0kxHDAaBgNVBAoME1JlcHVibGlrYSBTbG92ZW5pamExFzAV
+BgNVBGEMDlZBVFNJLTE3NjU5OTU3MRowGAYDVQQDDBFTSS1UUlVTVCBlSUQgUm9v
+dDAeFw0yMjAzMTgxMTIzMjNaFw00MjA2MTUyMzU5NTlaMGgxCzAJBgNVBAYTAlNJ
+MRwwGgYDVQQKDBNSZXB1Ymxpa2EgU2xvdmVuaWphMRcwFQYDVQRhDA5WQVRTSS0x
+NzY1OTk1NzEiMCAGA1UEAwwZU0ktVFJVU1QgZUlEIFZpc29rYSByYXZlbjB2MBAG
+ByqGSM49AgEGBSuBBAAiA2IABATbbAnD5/OMHdJ080uHMafL4TKF+y00EXPnawsh
+WuB0aGCgNfI5b50ZEd/oCK1oYsj9o71vD0kSXUvvpq7PLVHsCe7FBF7A8DK82ysb
+8zNrZV/VTc/pt/5X0s2ObRW4/KOCAXMwggFvMBIGA1UdEwEB/wQIMAYBAf8CAQAw
+HwYDVR0jBBgwFoAUW7LCS10iLLlbaLgjQi+tITm32KIwfgYIKwYBBQUHAQEEcjBw
+MEEGCCsGAQUFBzAChjVodHRwOi8vc2ktdHJ1c3QtZGF0YS5nb3Yuc2kvY3J0L3Np
+LXRydXN0LWVpZC1yb290LmNlcjArBggrBgEFBQcwAYYfaHR0cDovL3NpLXRydXN0
+LW9jc3AuZ292LnNpL2VpZDBBBgNVHSAEOjA4MDYGBFUdIAAwLjAsBggrBgEFBQcC
+ARYgaHR0cHM6Ly93d3cuc2ktdHJ1c3QuZ292LnNpL2Nwcy8wRgYDVR0fBD8wPTA7
+oDmgN4Y1aHR0cDovL3NpLXRydXN0LWRhdGEuZ292LnNpL2NybC9zaS10cnVzdC1l
+aWQtcm9vdC5jcmwwHQYDVR0OBBYEFF5JMRUFTfuPDHX5Vmp1mqC2xAiZMA4GA1Ud
+DwEB/wQEAwIBBjAKBggqhkjOPQQDAwNnADBkAjBouYo5+8tVQzLm0ixRRI0Bp8Z5
+xG/1AArgQIQ6Re5hzrSXu5Eis2GkgqXhHFn+Sp0CMETcafw0tK3d3eNPH1jGwk5a
+PPO1JQlkivlTaHJco/SngTV0aPuScts6hx+ljp91ZQ==
+-----END CERTIFICATE-----

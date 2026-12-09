@@ -1,0 +1,56 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            5e:85:1c:bc:fd:5c:da:6d:08:fd:e1:7f:bb:84:ee:0f:96:6e:62:f1
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: C=SI, O=Republika Slovenija, organizationIdentifier=VATSI-17659957, CN=SI-TRUST eID Root
+        Validity
+            Not Before: Mar 15 10:43:52 2022 GMT
+            Not After : Jun 15 23:59:59 2047 GMT
+        Subject: C=SI, O=Republika Slovenija, organizationIdentifier=VATSI-17659957, CN=SI-TRUST eID Root
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (384 bit)
+                pub:
+                    04:b4:60:fe:3c:46:18:37:45:77:03:60:54:55:16:
+                    e1:6c:cd:66:54:5c:77:49:6d:e9:c3:1c:15:24:cb:
+                    4e:94:96:aa:53:0a:77:6d:0d:b9:c4:62:e4:04:7a:
+                    46:81:a5:00:9b:9f:69:b4:87:d2:78:d0:f6:90:a7:
+                    b8:e4:d0:fc:25:16:1d:2b:79:74:fd:16:17:c4:a4:
+                    bc:08:b7:e4:a6:f2:5b:0a:a8:ca:e0:61:0c:88:4b:
+                    8f:0d:4e:94:5e:7a:9f
+                ASN1 OID: secp384r1
+                NIST CURVE: P-384
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:TRUE
+            X509v3 Authority Key Identifier: 
+                5B:B2:C2:4B:5D:22:2C:B9:5B:68:B8:23:42:2F:AD:21:39:B7:D8:A2
+            X509v3 Subject Key Identifier: 
+                5B:B2:C2:4B:5D:22:2C:B9:5B:68:B8:23:42:2F:AD:21:39:B7:D8:A2
+            X509v3 Key Usage: critical
+                Certificate Sign, CRL Sign
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:65:02:31:00:cd:6f:73:89:95:63:d8:ff:e7:49:50:1c:4b:
+        69:92:d1:d8:d8:16:2d:75:26:99:63:2b:11:b4:29:a8:82:73:
+        8f:06:63:44:1a:10:b4:42:41:5b:b0:d2:75:19:2d:06:90:02:
+        30:08:21:84:a2:70:09:16:37:cf:25:a4:ac:67:d1:42:0d:b7:
+        c2:95:86:03:88:13:99:ba:f1:17:5a:e5:e3:5a:c0:7e:fa:75:
+        06:ca:7f:3e:37:28:a8:ba:79:40:84:3d:97
+-----BEGIN CERTIFICATE-----
+MIICYjCCAeigAwIBAgIUXoUcvP1c2m0I/eF/u4TuD5ZuYvEwCgYIKoZIzj0EAwMw
+YDELMAkGA1UEBhMCU0kxHDAaBgNVBAoME1JlcHVibGlrYSBTbG92ZW5pamExFzAV
+BgNVBGEMDlZBVFNJLTE3NjU5OTU3MRowGAYDVQQDDBFTSS1UUlVTVCBlSUQgUm9v
+dDAeFw0yMjAzMTUxMDQzNTJaFw00NzA2MTUyMzU5NTlaMGAxCzAJBgNVBAYTAlNJ
+MRwwGgYDVQQKDBNSZXB1Ymxpa2EgU2xvdmVuaWphMRcwFQYDVQRhDA5WQVRTSS0x
+NzY1OTk1NzEaMBgGA1UEAwwRU0ktVFJVU1QgZUlEIFJvb3QwdjAQBgcqhkjOPQIB
+BgUrgQQAIgNiAAS0YP48Rhg3RXcDYFRVFuFszWZUXHdJbenDHBUky06UlqpTCndt
+DbnEYuQEekaBpQCbn2m0h9J40PaQp7jk0PwlFh0reXT9FhfEpLwIt+Sm8lsKqMrg
+YQyIS48NTpReep+jYzBhMA8GA1UdEwEB/wQFMAMBAf8wHwYDVR0jBBgwFoAUW7LC
+S10iLLlbaLgjQi+tITm32KIwHQYDVR0OBBYEFFuywktdIiy5W2i4I0IvrSE5t9ii
+MA4GA1UdDwEB/wQEAwIBBjAKBggqhkjOPQQDAwNoADBlAjEAzW9ziZVj2P/nSVAc
+S2mS0djYFi11JpljKxG0KaiCc48GY0QaELRCQVuw0nUZLQaQAjAIIYSicAkWN88l
+pKxn0UINt8KVhgOIE5m68Rda5eNawH76dQbKfz43KKi6eUCEPZc=
+-----END CERTIFICATE-----

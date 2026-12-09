@@ -1,0 +1,86 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            46:8c:9e:e7:61:d9:39:fd:35:b3:8f:0d:7c:5a:67:9c:6e:60:42:38
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: C=SI, O=Republika Slovenija, organizationIdentifier=VATSI-17659957, CN=SI-TRUST eID Nizka raven
+        Validity
+            Not Before: Apr  5 09:25:44 2022 GMT
+            Not After : Mar 29 23:59:59 2032 GMT
+        Subject: C=SI, ST=Slovenija, OU=E-osebna izkaznica, OU=Nizka raven zanesljivosti, SN=Novak, GN=Fran, serialNumber=4000644043031, CN=Fran Novak (eOI - prijava brez PIN-a)
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (384 bit)
+                pub:
+                    04:d3:c0:8f:65:fe:81:65:4e:35:64:47:c1:8b:63:
+                    f2:99:db:fd:38:98:51:61:27:81:1f:89:39:9a:9b:
+                    c8:85:c2:9e:ab:03:26:79:0c:0e:29:6a:8f:58:c3:
+                    a7:59:f6:d0:17:5d:7b:78:09:9e:64:e9:e5:75:82:
+                    a7:1d:a4:e5:ba:6b:95:63:b8:78:ac:d0:f4:59:86:
+                    f3:5b:b4:80:fc:6c:69:a4:99:80:65:7a:11:16:b6:
+                    b9:29:fc:bd:70:7e:1d
+                ASN1 OID: secp384r1
+                NIST CURVE: P-384
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+            X509v3 Authority Key Identifier: 
+                AC:0D:59:8E:A5:F2:34:62:04:D6:68:80:2E:DB:6F:D8:DE:6D:F1:90
+            Authority Information Access: 
+                CA Issuers - URI:http://si-trust-data.gov.si/crt/si-trust-eid-nizka-raven.cer
+                OCSP - URI:http://si-trust-ocsp.gov.si/eid
+            X509v3 Certificate Policies: 
+                Policy: 1.3.6.1.4.1.6105.12.1.1
+                  CPS: https://www.si-trust.gov.si/cps/
+            X509v3 Extended Key Usage: 
+                TLS Web Client Authentication
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://si-trust-data.gov.si/crl/si-trust-eid-nizka-raven.crl
+
+            X509v3 Subject Key Identifier: 
+                3B:1D:B1:14:9F:37:13:FF:05:A1:D7:25:28:E5:59:F6:EB:8B:58:FE
+            X509v3 Key Usage: critical
+                Digital Signature
+            1.3.6.1.4.1.58536.1.1.1.2.1: 
+                .Rhttps%3A%2F%2Fws.si-trust.gov.si%2Fesei-get%3Fsn%3D4000644043032%26ca%3Deid-ca-low
+            1.3.6.1.4.1.58536.1.1.1.3.1: 
+                .khttps%3A%2F%2Fws.si-trust.gov.si%2Fesei-validate%3Fsn%3D4000644043032%26ca%3Deid-ca-low%26esei%3D0000000000
+    Signature Algorithm: ecdsa-with-SHA384
+    Signature Value:
+        30:66:02:31:00:af:18:15:ab:46:64:1c:dc:bf:cb:24:af:13:
+        eb:8b:1e:8c:df:6f:0d:b1:74:b1:9b:fb:02:5d:df:a8:dd:98:
+        63:77:f6:8a:5e:f4:0a:16:bc:8d:b7:f8:f5:90:78:a7:d5:02:
+        31:00:c8:14:a7:3d:28:3a:69:e8:0e:4a:bf:e4:26:4b:47:cf:
+        80:7d:8b:3e:0b:62:f2:fc:4f:3a:a0:47:11:0b:d5:29:e5:47:
+        0f:96:1b:1e:1b:3c:66:89:88:79:18:ec:35:02
+-----BEGIN CERTIFICATE-----
+MIIE8TCCBHagAwIBAgIURoye52HZOf01s48NfFpnnG5gQjgwCgYIKoZIzj0EAwMw
+ZzELMAkGA1UEBhMCU0kxHDAaBgNVBAoME1JlcHVibGlrYSBTbG92ZW5pamExFzAV
+BgNVBGEMDlZBVFNJLTE3NjU5OTU3MSEwHwYDVQQDDBhTSS1UUlVTVCBlSUQgTml6
+a2EgcmF2ZW4wHhcNMjIwNDA1MDkyNTQ0WhcNMzIwMzI5MjM1OTU5WjCByTELMAkG
+A1UEBhMCU0kxEjAQBgNVBAgMCVNsb3ZlbmlqYTEbMBkGA1UECwwSRS1vc2VibmEg
+aXprYXpuaWNhMSIwIAYDVQQLDBlOaXprYSByYXZlbiB6YW5lc2xqaXZvc3RpMQ4w
+DAYDVQQEDAVOb3ZhazENMAsGA1UEKgwERnJhbjEWMBQGA1UEBRMNNDAwMDY0NDA0
+MzAzMTEuMCwGA1UEAwwlRnJhbiBOb3ZhayAoZU9JIC0gcHJpamF2YSBicmV6IFBJ
+Ti1hKTB2MBAGByqGSM49AgEGBSuBBAAiA2IABNPAj2X+gWVONWRHwYtj8pnb/TiY
+UWEngR+JOZqbyIXCnqsDJnkMDilqj1jDp1n20Bdde3gJnmTp5XWCpx2k5bprlWO4
+eKzQ9FmG81u0gPxsaaSZgGV6ERa2uSn8vXB+HaOCAn4wggJ6MAwGA1UdEwEB/wQC
+MAAwHwYDVR0jBBgwFoAUrA1ZjqXyNGIE1miALttv2N5t8ZAwgYUGCCsGAQUFBwEB
+BHkwdzBIBggrBgEFBQcwAoY8aHR0cDovL3NpLXRydXN0LWRhdGEuZ292LnNpL2Ny
+dC9zaS10cnVzdC1laWQtbml6a2EtcmF2ZW4uY2VyMCsGCCsGAQUFBzABhh9odHRw
+Oi8vc2ktdHJ1c3Qtb2NzcC5nb3Yuc2kvZWlkMEcGA1UdIARAMD4wPAYKKwYBBAGv
+WQwBATAuMCwGCCsGAQUFBwIBFiBodHRwczovL3d3dy5zaS10cnVzdC5nb3Yuc2kv
+Y3BzLzATBgNVHSUEDDAKBggrBgEFBQcDAjBNBgNVHR8ERjBEMEKgQKA+hjxodHRw
+Oi8vc2ktdHJ1c3QtZGF0YS5nb3Yuc2kvY3JsL3NpLXRydXN0LWVpZC1uaXprYS1y
+YXZlbi5jcmwwHQYDVR0OBBYEFDsdsRSfNxP/BaHXJSjlWfbri1j+MA4GA1UdDwEB
+/wQEAwIHgDBlBg0rBgEEAYPJKAEBAQIBBFQWUmh0dHBzJTNBJTJGJTJGd3Muc2kt
+dHJ1c3QuZ292LnNpJTJGZXNlaS1nZXQlM0ZzbiUzRDQwMDA2NDQwNDMwMzIlMjZj
+YSUzRGVpZC1jYS1sb3cwfgYNKwYBBAGDySgBAQEDAQRtFmtodHRwcyUzQSUyRiUy
+RndzLnNpLXRydXN0Lmdvdi5zaSUyRmVzZWktdmFsaWRhdGUlM0ZzbiUzRDQwMDA2
+NDQwNDMwMzIlMjZjYSUzRGVpZC1jYS1sb3clMjZlc2VpJTNEMDAwMDAwMDAwMDAK
+BggqhkjOPQQDAwNpADBmAjEArxgVq0ZkHNy/yySvE+uLHozfbw2xdLGb+wJd36jd
+mGN39ope9AoWvI23+PWQeKfVAjEAyBSnPSg6aegOSr/kJktHz4B9iz4LYvL8Tzqg
+RxEL1SnlRw+WGx4bPGaJiHkY7DUC
+-----END CERTIFICATE-----
