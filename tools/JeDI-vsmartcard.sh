@@ -147,6 +147,7 @@ com.licel.jcardsim.card.applet.1.Class=$applet_class
 com.licel.jcardsim.card.ATR=3B8580018073C821100E
 com.licel.jcardsim.vsmartcard.protocol=T=CL
 #
+com.licel.jcardsim.vsmartcard.dump=1
 com.licel.jcardsim.vsmartcard.contactless.media.default=true
 com.licel.jcardsim.debug.apdu.protocol=false
 com.licel.jcardsim.vsmartcard.default.applet.aid=$aid30
