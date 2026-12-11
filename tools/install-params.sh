@@ -19,8 +19,10 @@ if [[ ! "$puk" =~ ^[0-9]{10}$ ]]; then
     echo "EOI_PUK must be exactly ten decimal digits." >&2
     exit 2
 fi
-if [[ "$instance_aid" != "E828BD080F014E585030" && "$instance_aid" != "E828BD080F014E585031" ]]; then
-    echo "JEDI_INSTANCE_AID must be AID30 or AID31 (hex, no separators)." >&2
+if [[ "$instance_aid" != "E828BD080F014E585030" \
+        && "$instance_aid" != "E828BD080F014E585031" \
+        && "$instance_aid" != "A0000002471001" ]]; then
+    echo "JEDI_INSTANCE_AID must be AID30, AID31, or A0000002471001 (hex, no separators)." >&2
     exit 2
 fi
 
@@ -33,4 +35,5 @@ ascii_hex() {
     printf '%s' "$result"
 }
 
-printf 'C924E10A%sE001%s%s%s\n' "$instance_aid" "$(ascii_hex "$can")" "$(ascii_hex "$pin")" "$(ascii_hex "$puk")"
+aid_length=$(printf '%02X' "$(( ${#instance_aid} / 2 ))")
+printf 'C9%02XE1%s%sE001%s%s%s\n' "$(( (${#instance_aid} / 2) + 2 + 24 ))" "$aid_length" "$instance_aid" "$(ascii_hex "$can")" "$(ascii_hex "$pin")" "$(ascii_hex "$puk")"

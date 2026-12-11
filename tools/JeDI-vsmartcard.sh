@@ -140,10 +140,10 @@ cmd_card_presence() {
 }
 
 send_create_apdu() {
-    local aid="$1"
+    local aid="$1" instance_aid="$2"
     local params app_data_length body lc hex apdu response
 
-    params="$(JEDI_INSTANCE_AID="$aid" "$params_script")"
+    params="$(JEDI_INSTANCE_AID="$instance_aid" "$params_script")"
     app_data_length=$(printf '%02X' "$(( ${#params} / 2 ))")
     # CREATE APPLET data: AID length + class AID + zero-length control data
     # + app-data length + the C9-wrapped parameters from install-params.sh.
@@ -152,7 +152,7 @@ send_create_apdu() {
     hex=$(printf '%s' "$body" | sed 's/../&:/g; s/:$//')
     apdu="80:B8:00:00:${lc}:${hex}:00"
 
-    echo "Creating applet instance $aid"
+    echo "Creating applet instance $instance_aid"
     if [[ -n "${JEDI_READER:-}" ]]; then
         response="$(opensc-tool -c "$card_driver" -r "$JEDI_READER" --send-apdu "$apdu" 2>&1)" || {
             printf '%s\n' "$response" >&2
@@ -166,7 +166,7 @@ send_create_apdu() {
     fi
     printf '%s\n' "$response"
     if ! grep -qi 'SW1=0x90, SW2=0x00' <<< "$response"; then
-        echo "CREATE APPLET failed for $aid; the simulator remains running for inspection." >&2
+        echo "CREATE APPLET failed for $instance_aid; the simulator remains running for inspection." >&2
         return 1
     fi
 }
@@ -239,13 +239,14 @@ EOF
 
     echo "VSmartCard running as PID $pid; config: $config_file; log: $log_file"
     opensc-tool --list-readers
-    send_create_apdu "$aid30"
-    send_create_apdu "$aid31"
+    send_create_apdu "$aid30" "$aid30"
+    send_create_apdu "$aid31" "$aid31"
+    send_create_apdu "$aid30" "A0000002471001"
     # The card manager is still selected after the installation. OpenSC's
     # eoi driver sends GET DATA without SELECT, so power-cycle the card:
     # on insertion the simulator selects the default applet ($aid30).
     reinsert_card "$pid"
-    echo "Both JeDI applet instances are installed. Stop the simulator with: $0 stop"
+    echo "JeDI applet instances are installed. Stop the simulator with: $0 stop"
     print_card_profile
     print_motto
 }
