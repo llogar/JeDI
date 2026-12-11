@@ -4,6 +4,8 @@
 #
 #   JeDI-vsmartcard.sh start   start the simulator and install both applet instances
 #   JeDI-vsmartcard.sh stop    stop the simulator
+#   JeDI-vsmartcard.sh insert  insert the simulated smart card
+#   JeDI-vsmartcard.sh remove  remove the simulated smart card
 #   JeDI-vsmartcard.sh         show whether the simulator is running, and its PID
 #
 # CAN, PIN and PUK default to the values in README.md; override them with
@@ -28,7 +30,7 @@ aid30="E828BD080F014E585030"
 aid31="E828BD080F014E585031"
 
 usage() {
-    echo "Usage: $0 [start|stop]" >&2
+    echo "Usage: $0 [start|stop|insert|remove]" >&2
     echo "Without an argument, shows whether the simulator is running." >&2
     exit 2
 }
@@ -51,6 +53,18 @@ running_pid() {
     printf '%s\n' "$pid"
 }
 
+# Find every VSmartCard process launched with this simulator config. The
+# config path scopes the search so stopping JeDI doesn't affect other cards.
+simulator_pids() {
+    local pid args
+    while read -r pid args; do
+        [[ "$pid" =~ ^[0-9]+$ ]] || continue
+        if [[ "$args" == *"$simulator_class"* && "$args" == *"$config_file"* ]]; then
+            printf '%s\n' "$pid"
+        fi
+    done < <(ps -ww -eo pid=,args=)
+}
+
 cmd_status() {
     local pid
     if pid="$(running_pid)"; then
@@ -63,23 +77,66 @@ cmd_status() {
 
 cmd_stop() {
     local pid
-    if ! pid="$(running_pid)"; then
+    local -a pids=()
+    mapfile -t pids < <(simulator_pids)
+    if ((${#pids[@]} == 0)); then
+        rm -f "$pid_file"
         echo "JeDI virtual smart card is not running."
         return 0
     fi
-    kill -TERM "$pid"
+
+    for pid in "${pids[@]}"; do
+        kill -TERM "$pid" 2>/dev/null || true
+    done
     for _ in $(seq 1 50); do
-        if ! kill -0 "$pid" 2>/dev/null; then
+        mapfile -t pids < <(simulator_pids)
+        if ((${#pids[@]} == 0)); then
             rm -f "$pid_file"
-            echo "Stopped JeDI virtual smart card, PID $pid."
+            echo "Stopped all JeDI virtual smart card instances."
             return 0
         fi
         sleep 0.1
     done
-    echo "PID $pid did not stop after SIGTERM; sending SIGKILL." >&2
-    kill -KILL "$pid"
+
+    mapfile -t pids < <(simulator_pids)
+    if ((${#pids[@]} > 0)); then
+        echo "Some JeDI virtual smart card instances did not stop after SIGTERM; sending SIGKILL." >&2
+        for pid in "${pids[@]}"; do
+            kill -KILL "$pid" 2>/dev/null || true
+        done
+    fi
     rm -f "$pid_file"
-    echo "Stopped JeDI virtual smart card, PID $pid."
+    echo "Stopped all JeDI virtual smart card instances."
+}
+
+cmd_card_presence() {
+    local desired="$1" current count observed pid
+    if ! pid="$(running_pid)"; then
+        echo "JeDI virtual smart card is not running." >&2
+        return 1
+    fi
+
+    current="$(grep -oE 'Smartcard (removed|inserted)' "$log_file" 2>/dev/null | tail -n 1 | awk '{print $2}' || true)"
+    # VSmartCard starts with the card present; SIGUSR2 toggles its presence.
+    [[ -n "$current" ]] || current="inserted"
+    if [[ "$current" == "$desired" ]]; then
+        echo "JeDI virtual smart card is already $desired."
+        return 0
+    fi
+
+    count="$(grep -cF "Smartcard $desired" "$log_file" 2>/dev/null || true)"
+    count="${count:-0}"
+    kill -USR2 "$pid"
+    for _ in $(seq 1 50); do
+        observed="$(grep -cF "Smartcard $desired" "$log_file" 2>/dev/null || true)"
+        if (( ${observed:-0} > count )); then
+            echo "JeDI virtual smart card $desired."
+            return 0
+        fi
+        sleep 0.1
+    done
+    echo "Simulator did not report the card as $desired; see $log_file." >&2
+    return 1
 }
 
 send_create_apdu() {
@@ -189,6 +246,7 @@ EOF
     # on insertion the simulator selects the default applet ($aid30).
     reinsert_card "$pid"
     echo "Both JeDI applet instances are installed. Stop the simulator with: $0 stop"
+    print_card_profile
     print_motto
 }
 
@@ -221,10 +279,24 @@ print_motto() {
     echo "${mottos[RANDOM % ${#mottos[@]}]}"
 }
 
+print_card_profile() {
+    local atr protocol interface
+    atr="$(sed -n 's/^com\.licel\.jcardsim\.card\.ATR=//p' "$config_file" | tail -n 1)"
+    protocol="$(sed -n 's/^com\.licel\.jcardsim\.vsmartcard\.protocol=//p' "$config_file" | tail -n 1)"
+    if [[ "${protocol^^}" == T=CL* ]]; then
+        interface="contactless"
+    else
+        interface="contact"
+    fi
+    echo "ATR: ${atr:-unknown} ($interface)"
+}
+
 [[ "$#" -le 1 ]] || usage
 case "${1:-}" in
     start) cmd_start ;;
     stop) cmd_stop ;;
+    insert) cmd_card_presence inserted ;;
+    remove) cmd_card_presence removed ;;
     "") cmd_status ;;
     *) usage ;;
 esac
