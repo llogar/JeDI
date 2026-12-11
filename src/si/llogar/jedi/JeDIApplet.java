@@ -147,9 +147,14 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     private byte[] selected;
     private short selectedFileSize;
-    private OwnerPIN pin;
-    private OwnerPIN signaturePin;
-    private OwnerPIN puk;
+    /* AID30 and AID31 are instances of this same package. Keep the PIN
+     * objects package-wide so a direct AID31 selection and an AID31 view
+     * served by AID30 both operate on the same retry counters and PIN values.
+     * The shareable PIN service remains useful for runtimes that support it,
+     * while the local fallback now addresses these same objects. */
+    private static OwnerPIN pin;
+    private static OwnerPIN signaturePin;
+    private static OwnerPIN puk;
     private final boolean pinlessInstance;
     private final boolean mrtdInstance;
     private boolean mrtdView;
@@ -694,30 +699,14 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         try {
             ensurePinService();
-            if (pinService != null) {
-                short result = pinService.change(p1, p2, firstThree, middleThree,
-                        lastFour, length);
-                if (result == ISO7816.SW_NO_ERROR) {
-                    decodePinDigits(firstThree, middleThree, lastFour, length);
-                    userPin((byte)(p2 & 0x7F)).update(pinScratch, (short)0, (byte)length);
-                }
-                return result;
-            }
+            if (pinService == null) return ISO7816.SW_FUNC_NOT_SUPPORTED;
+            return pinService.change(p1, p2, firstThree, middleThree,
+                    lastFour, length);
         } catch (RuntimeException e) {
-            /* Fall back to the installation PIN copy on JC 3.0.5 cards that
-             * block the cross-applet call. */
+            /* Do not claim success when AID30's authoritative PIN could not
+             * be updated through the shareable interface. */
         }
-        byte reference = (byte)(p2 & 0x7F);
-        OwnerPIN target = userPin(reference);
-        if (target == null) return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
-        if (p1 != 1 || length != PIN_LENGTH || !(reference == (byte)0x02
-                ? pinAuthenticated((byte)0x02) : pinAuthenticated((byte)0x05))) {
-            return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
-        }
-        decodePinDigits(firstThree, middleThree, lastFour, length);
-        target.update(pinScratch, (short)0, (byte)length);
-        setPinAuthenticated(reference, false);
-        return ISO7816.SW_NO_ERROR;
+        return ISO7816.SW_FUNC_NOT_SUPPORTED;
     }
 
     private void decodePinDigits(short firstThree, short middleThree,
