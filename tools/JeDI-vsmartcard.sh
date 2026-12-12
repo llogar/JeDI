@@ -297,7 +297,8 @@ case "${1:-}" in
     start) cmd_start ;;
     stop) cmd_stop ;;
     insert) cmd_card_presence inserted ;;
-    remove) cmd_card_presence removed ;;
+    remove|eject) cmd_card_presence removed ;;
+    edit) vi "+/# Contact" "${0}" ;;
     "") cmd_status ;;
     *) usage ;;
 esac
