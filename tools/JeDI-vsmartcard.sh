@@ -207,7 +207,7 @@ com.licel.jcardsim.vsmartcard.protocol=T=CL
 #
 # Bit 1 logs APDUs; bit 2 logs applet exceptions and their stack traces.
 com.licel.jcardsim.vsmartcard.dump=$dump_level
-com.licel.jcardsim.vsmartcard.contactless.media.default=true
+com.licel.jcardsim.vsmartcard.contactless.media.default=false
 com.licel.jcardsim.debug.apdu.protocol=false
 com.licel.jcardsim.vsmartcard.default.applet.aid=$aid30
 com.licel.jcardsim.vsmartcard.host=${JEDI_VSMARTCARD_HOST:-localhost}
