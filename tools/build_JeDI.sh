@@ -75,10 +75,10 @@ make_JeDI
 echo "Compiling jcardsim"
 make_jcardsim
 
+export EOI_CAN=112233
+
 echo "Starting JeDI"
 [ ! -f $HOME/JeDI/build/jcardsim/jcardsim.pid ] && "$HOME/JeDI/tools/JeDI-vsmartcard.sh" start
-
-export EOI_CAN=112233
 
 echo "Testing 1/3"
 atr_output="$(opensc-tool --atr 2>&1)"
