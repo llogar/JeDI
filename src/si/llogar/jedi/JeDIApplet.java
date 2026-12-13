@@ -1074,8 +1074,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
                     response, responseOffset);
         }
         if (ins == (byte)0xB0) {
-            if (selected == CardData.ENCRYPTED_CAN && !isContactInterface())
-                return ISO7816.SW_FILE_NOT_FOUND;
+            if (selected == EF_CCCC && !isContactInterface())
+                return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
             if ((p1 & (byte)0x80) != 0) {
                 if ((p1 & (byte)0x1F) != (byte)0x1C) return ISO7816.SW_FILE_NOT_FOUND;
                 selected = EF_CARDACCESS;
@@ -1250,8 +1250,6 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
                 | (command[(short)(fidOffset + 1)] & 0xFF));
         if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00
                 && (fid == FID_ODF || fid == FID_TOKEN_INFO))
-            return ISO7816.SW_FILE_NOT_FOUND;
-        if (fid == FID_ENCRYPTED_CAN && !isContactInterface())
             return ISO7816.SW_FILE_NOT_FOUND;
         if (fid == FID_MF || fid == FID_PKCS15_DF) selected = null;
         else {
@@ -2282,8 +2280,6 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00
                 && (fid == FID_ODF || fid == FID_TOKEN_INFO))
             ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
-        if (fid == FID_ENCRYPTED_CAN && !isContactInterface())
-            ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
         if (fid == FID_MF || fid == FID_PKCS15_DF) selected = null;
         else {
             selected = pkcs15File(fid);
@@ -2310,10 +2306,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private void readBinary(APDU apdu, byte[] buffer) {
-        if (selected == CardData.ENCRYPTED_CAN) {
-            if (!isContactInterface())
-                ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
-        }
+        if ((selected == CardData.ENCRYPTED_CAN || selected == EF_CCCC)
+                && !isContactInterface())
+            ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
         if ((buffer[ISO7816.OFFSET_P1] & (byte)0x80) != 0) {
             if ((buffer[ISO7816.OFFSET_P1] & (byte)0x1F) != (byte)0x1C)
                 ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
