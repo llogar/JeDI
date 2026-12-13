@@ -186,6 +186,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static final byte PIN_TRIES = (byte)3;
     private static final byte NORMAL_PIN_TRIES = (byte)6;
     private static final byte PUK_TRIES = (byte)10;
+    private static final short[] AVAILABLE_MEMORY = new short[2];
     private static final byte PIN_LENGTH = (byte)6;
     private static final byte PUK_LENGTH = (byte)10;
     private static final short PACE_POINT_LENGTH = (short)65;
@@ -1195,10 +1196,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             return ISO7816.SW_NO_ERROR;
         }
         if (ins == INS_GET_DATA && p1 == (byte)0x01 && p2 == (byte)0x1C) {
-            response[responseOffset] = (byte)0x00;
-            response[(short)(responseOffset + 1)] = (byte)0x00;
-            response[(short)(responseOffset + 2)] = (byte)0x90;
-            response[(short)(responseOffset + 3)] = (byte)0x74;
+            writeAvailablePersistentMemory(response, responseOffset);
             lastResponseLength = 4;
             return ISO7816.SW_NO_ERROR;
         }
@@ -1515,10 +1513,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         if (buffer[ISO7816.OFFSET_P1] == (byte)0x01
                 && buffer[ISO7816.OFFSET_P2] == (byte)0x1C) {
-            work[0] = (byte)0x00;
-            work[1] = (byte)0x00;
-            work[2] = (byte)0x90;
-            work[3] = (byte)0x74;
+            writeAvailablePersistentMemory(work, (short)0);
             apdu.setOutgoing();
             apdu.setOutgoingLength((short)4);
             apdu.sendBytesLong(work, (short)0, (short)4);
@@ -1541,6 +1536,17 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         apdu.setOutgoing();
         apdu.setOutgoingLength((short)4);
         apdu.sendBytesLong(work, (short)0, (short)4);
+    }
+
+    private void writeAvailablePersistentMemory(byte[] target, short offset) {
+        JCSystem.getAvailableMemory(AVAILABLE_MEMORY, (short)0,
+                JCSystem.MEMORY_TYPE_PERSISTENT);
+        short high = AVAILABLE_MEMORY[0];
+        short low = AVAILABLE_MEMORY[1];
+        target[offset] = (byte)(high >> 8);
+        target[(short)(offset + 1)] = (byte)high;
+        target[(short)(offset + 2)] = (byte)(low >> 8);
+        target[(short)(offset + 3)] = (byte)low;
     }
 
     /* Handles supported PUT DATA objects and the legacy E000 read control. */
