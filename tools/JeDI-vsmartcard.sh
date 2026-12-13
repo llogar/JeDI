@@ -26,6 +26,7 @@ pid_file="${JCARDSIM_PID_FILE:-$state_dir/jcardsim.pid}"
 simulator_class="com.licel.jcardsim.remote.VSmartCard"
 applet_class="si.llogar.jedi.JeDIApplet"
 card_driver="${JEDI_CARD_DRIVER:-default}"
+dump_level="${JCARDSIM_DUMP:-1}"
 aid30="E828BD080F014E585030"
 aid31="E828BD080F014E585031"
 
@@ -204,12 +205,17 @@ com.licel.jcardsim.card.applet.1.Class=$applet_class
 com.licel.jcardsim.card.ATR=3B8580018073C821100E
 com.licel.jcardsim.vsmartcard.protocol=T=CL
 #
-com.licel.jcardsim.vsmartcard.dump=1
+# Bit 1 logs APDUs; bit 2 logs applet exceptions and their stack traces.
+com.licel.jcardsim.vsmartcard.dump=$dump_level
 com.licel.jcardsim.vsmartcard.contactless.media.default=true
 com.licel.jcardsim.debug.apdu.protocol=false
 com.licel.jcardsim.vsmartcard.default.applet.aid=$aid30
 com.licel.jcardsim.vsmartcard.host=${JEDI_VSMARTCARD_HOST:-localhost}
 com.licel.jcardsim.vsmartcard.port=${JEDI_VSMARTCARD_PORT:-35963}
+# Optional second VPCD connection (for example the Windows VPCD reader).
+# Both VPCD transports share this process's Simulator.
+com.licel.jcardsim.vsmartcard.secondary.host=${JEDI_SECONDARY_VPCD_HOST:-}
+com.licel.jcardsim.vsmartcard.secondary.port=${JEDI_SECONDARY_VPCD_PORT:-}
 EOF
 
     nohup "${JAVA:-java}" -cp "$simulator_jar:$applet_jar" "$simulator_class" "$config_file" \
@@ -298,7 +304,7 @@ case "${1:-}" in
     stop) cmd_stop ;;
     insert) cmd_card_presence inserted ;;
     remove|eject) cmd_card_presence removed ;;
-    edit) vi "+/# Contact" "${0}" ;;
+    edit) nano +$(grep -nFm1 "# Contact" tools/JeDI-vsmartcard.sh | cut -d: -f1) tools/JeDI-vsmartcard.sh ;;
     "") cmd_status ;;
     *) usage ;;
 esac
