@@ -28,5 +28,6 @@ public interface PinSharing extends Shareable {
     short change(byte p1, byte p2, short firstThree, short middleThree,
             short lastFour, short length);
     short unblock(byte p1, byte p2, short length);
+    short retryStatus(byte reference);
     void clearClientSession();
 }
