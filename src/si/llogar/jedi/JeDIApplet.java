@@ -1258,7 +1258,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
                 selected == null ? (short)0 : (short)selected.length);
         if (p2 == (byte)0x00) {
             lastResponseLength = writeFcp(response, responseOffset, fid,
-                    selectedFileSize, true);
+                    selectedFileSize, true, p1);
         }
         return ISO7816.SW_NO_ERROR;
     }
@@ -1313,8 +1313,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private short writeFcp(byte[] target, short offset, short fid, short fileSize,
-            boolean secureMessaging) {
+            boolean secureMessaging, byte selectP1) {
         short p = offset;
+        short fcpFid = selectP1 == (byte)0x08 ? (short)0x0000 : fid;
         if (fid == FID_MF) {
             target[p++] = (byte)0x6F;
             target[p++] = (byte)0x10;
@@ -1327,8 +1328,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             target[p++] = (byte)0x38;
             target[p++] = (byte)0x83;
             target[p++] = (byte)0x02;
-            target[p++] = (byte)0x3F;
-            target[p++] = (byte)0x00;
+            target[p++] = (byte)(fcpFid >> 8);
+            target[p++] = (byte)fcpFid;
             target[p++] = (byte)0x86;
             target[p++] = (byte)0x03;
             target[p++] = (byte)0xFF;
@@ -1349,8 +1350,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         target[p++] = (byte)0x00;
         target[p++] = (byte)0x83;
         target[p++] = (byte)0x02;
-        target[p++] = (byte)(fid >> 8);
-        target[p++] = (byte)fid;
+        target[p++] = (byte)(fcpFid >> 8);
+        target[p++] = (byte)fcpFid;
         target[p++] = (byte)0x86;
         target[p++] = (byte)0x03;
         if (fid == FID_DIR) {
@@ -1374,8 +1375,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         return (short)(p - offset);
     }
 
-    private void sendFcp(APDU apdu, short fid, short fileSize) {
-        short length = writeFcp(work, (short)0, fid, fileSize, false);
+    private void sendFcp(APDU apdu, short fid, short fileSize, byte selectP1) {
+        short length = writeFcp(work, (short)0, fid, fileSize, false, selectP1);
         apdu.setOutgoing();
         apdu.setOutgoingLength(length);
         apdu.sendBytesLong(work, (short)0, length);
@@ -2293,7 +2294,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         selectedFileSize = logicalFileSize(fid, selected == null ? (short)0 : (short)selected.length);
         if (p2 == (byte)0x00) {
-            sendFcp(apdu, fid, selectedFileSize);
+            sendFcp(apdu, fid, selectedFileSize, p1);
             return;
         }
         ISOException.throwIt(ISO7816.SW_NO_ERROR);
