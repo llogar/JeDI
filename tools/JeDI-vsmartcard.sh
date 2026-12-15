@@ -304,7 +304,7 @@ case "${1:-}" in
     stop) cmd_stop ;;
     insert) cmd_card_presence inserted ;;
     remove|eject) cmd_card_presence removed ;;
-    edit) nano +$(grep -nFm1 "# Contact" tools/JeDI-vsmartcard.sh | cut -d: -f1) tools/JeDI-vsmartcard.sh ;;
+    edit) nano +$(grep -nFm1 "# Contact" "${JeDI_dir}/tools/JeDI-vsmartcard.sh" | cut -d: -f1) "${JeDI_dir}/tools/JeDI-vsmartcard.sh" ;;
     "") cmd_status ;;
     *) usage ;;
 esac
