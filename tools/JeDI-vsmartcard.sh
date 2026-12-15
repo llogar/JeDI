@@ -302,6 +302,7 @@ print_card_profile() {
 case "${1:-}" in
     start) cmd_start ;;
     stop) cmd_stop ;;
+    restart) cmd_stop && cmd_start ;;
     insert) cmd_card_presence inserted ;;
     remove|eject) cmd_card_presence removed ;;
     edit) nano +$(grep -nFm1 "# Contact" "${JeDI_dir}/tools/JeDI-vsmartcard.sh" | cut -d: -f1) "${JeDI_dir}/tools/JeDI-vsmartcard.sh" ;;
