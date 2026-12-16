@@ -21,14 +21,15 @@ JeDI je odprtokodni Java Card aplet, ki simulira elektronski del slovenske osebn
 - datotečno strukturo PKCS#15 s certifikati
 - kontaktni in brezkontaktni vmesnik
 
-Paket `E828BD080F` vsebuje en aplet, ki se namesti dvakrat:
+Paket `E828BD080F` vsebuje en aplet, ki se namesti trikrat:
 
 | AID instance | Ime | Ključi |
 |---|---|---|
 | `E828BD080F014E585030` | Podpis in prijava | prijava (visoka raven) z Norm PIN, podpis s Sig PIN |
 | `E828BD080F014E585031` | Prijava brez PIN-a | prijava (nizka raven) brez PIN |
+| `A0000002471001` | eMRTD | samo nastavek, ki (zaenkrat) ne dela nič |
 
-Norm PIN in PUK sta skupna obema instancama. Sig PIN je treba vnesti pred vsakim podpisom.
+Norm PIN in PUK sta skupna obema E8... instancama. Sig PIN je treba vnesti pred vsakim podpisom.
 
 ## Prevajanje
 
@@ -44,7 +45,7 @@ Ant v mapo `tools/` sam prenese [ant-javacard](https://github.com/martinpaljak/a
 
 ## Namestitev na kartico
 
-Potrebujete programabilno kartico Java Card 3.0.5 z znanimi ključi GlobalPlatform in podporo za uporabljene algoritme. Ciljne kartice projekta so NXP J3Rxxx (na primer J3R180), ki podpirajo kontaktni in brezkontaktni vmesnik. Kartice J2Rxxx imajo samo kontaktni vmesnik. Aplet je bil doslej preizkušen na kartici J2R110 prek kontaktnega vmesnika, na karticah J3Rxxx in prek brezkontaktnega vmesnika fizične kartice pa še ne. Za namestitev lahko uporabite [GlobalPlatformPro](https://github.com/martinpaljak/GlobalPlatformPro):
+Potrebujete programabilno kartico Java Card 3.0.5 z znanimi ključi GlobalPlatform in podporo za uporabljene algoritme. Ciljne kartice projekta so NXP J3Rxxx (na primer J3R180), ki podpirajo kontaktni in brezkontaktni vmesnik. Za namestitev lahko uporabite [GlobalPlatformPro](https://github.com/martinpaljak/GlobalPlatformPro):
 
 ```sh
 java -jar gp.jar --load build/jedi.cap
@@ -56,6 +57,10 @@ java -jar gp.jar --create E828BD080F014E585030 --privs CardReset \
 java -jar gp.jar --create E828BD080F014E585031 \
   --package E828BD080F --applet E828BD080F014E585030 \
   --params C924E10AE828BD080F014E585031E00131313232333331323334353639383736353433323130
+
+java -jar gp.jar --create A0000002471001 \
+  --package E828BD080F --applet E828BD080F014E585030 \
+  --params C921E107A0000002471001E00131313232333331323334353639383736353433323130
 ```
 
 Možnost `--privs CardReset` nastavi prvo instanco kot privzeto izbrano.
@@ -77,6 +82,11 @@ Aplet skupaj z obema instancama odstranite z:
 ```sh
 java -jar gp.jar --force --delete E828BD080F
 ```
+## Uporaba z IDProtect client-om
+
+Uradno medprogramje za eOI, IDProtect client (za Windows) kartico z JeDI prepozna kot pravo. Le oba korenska CA certifikata je potrebno namestiti ročno, saj jih klient ne prebere in namesti s kartice ampak originalna verjetno prebere s spleta.
+
+**Ker se lažna potrdila le malo razlikujejo od pravih in jih je zato težko ločiti, odsvetujem uporabo oziroma namestitev na računalniku, ki je namenjen delu.**
 
 ## Uporaba z OpenSC
 
@@ -95,7 +105,7 @@ pkcs11-tool --list-token-slots
 pkcs11-tool --login --pin 123456 --list-objects
 ```
 
-Za podpisovanje z OpenSSL potrebujete še pogon (engine) PKCS#11, v Debianu in Ubuntuju je to paket `libengine-pkcs11-openssl`:
+Za podpisovanje z OpenSSL potrebujete še pogon (engine) PKCS#11, v Debianu in Ubuntuju je to paket `libengine-pkcs11-openssl` (glej [Wiki](https://github.com/llogar/JeDI/wiki/JeDI-Wiki)):
 
 ```sh
 sudo apt install libengine-pkcs11-openssl
@@ -116,9 +126,14 @@ echo "12345678" | openssl dgst -sha256 -verify pubkey.der -signature signature.d
 
 ## Struktura projekta
 
+- `certs` - mapa vsebuje certifikate, ki so uporabljeni v aplikaciji
+- `keys` - ključi za certifikate iz mape 'certs'
 - `src/si/llogar/jedi/JeDIApplet.java` – aplet
 - `src/si/llogar/jedi/*Data*.java` – testni ključi, certifikati, datoteke PKCS#15 in parametri krivulj
 - `tools/verify-cap.sh` – preverjanje datoteke CAP
+- `tools/JeDI-vsmartcard.sh` - zažene ali ustavi navidezno kartico in čitalnik
+- `tools/build_JeDI.sh` - enovrstičnica (oneliner), ki ustvari okolje, prevede aplikacijo in zažene nekaj testov (glej [Wiki](https://github.com/llogar/JeDI/wiki/JeDI-Wiki))
+- `tools/install-params.sh` - ustvari hex zapis, ki vsebuje CAN, PIN in PUK
 - `build.xml` – prevajanje z Ant
 
 ## Licenca
