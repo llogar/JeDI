@@ -64,7 +64,10 @@ echo "Compiling vpcd"
 make_vpcd
 
 echo "Restarting pcscd service"
-[ -v vpd_installed ] && sudo service pcscd restart
+[ -v vpcd_installed ] && sudo systemctl restart pcscd.service
+
+echo "Checking if virtual reader was created"
+opensc-tool --list-readers | grep -q "Virtual PCD 00 00"
 
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 export JC_CLASSIC_HOME=$HOME/JeDI/tools/oracle_javacard_sdks/jc305u3_kit
