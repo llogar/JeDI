@@ -22,7 +22,7 @@ make_vpcd()
 {
   [ -f /etc/reader.conf.d/vpcd ] && return 0
   cd "$HOME"
-  git clone -b JeDI git@github.com:llogar/vsmartcard.git
+  git clone -b JeDI https://github.com/llogar/vsmartcard.git
   cd vsmartcard/virtualsmartcard
   autoreconf -vis
   ./configure --prefix=/usr --enable-serialdropdir=/usr/lib/pcsc/drivers/vpcd --enable-serialconfdir=/etc/reader.conf.d
@@ -35,7 +35,7 @@ make_JeDI()
 {
   [ -f "$HOME/JeDI/build/jedi.cap" ] && return 0
   cd "$HOME"
-  git clone git@github.com:llogar/JeDI.git
+  git clone https://github.com/llogar/JeDI.git
   cd JeDI
   ant -noinput < /dev/null
 }
@@ -45,7 +45,7 @@ make_jcardsim()
   [ -d "$HOME/jcardsim" ] && [ ! -f "$HOME/jcardsim/target/jcardsim-3.0.5-SNAPSHOT.jar" ] && rm -rf "$HOME/jcardsim"
   [ -f "$HOME/jcardsim/target/jcardsim-3.0.5-SNAPSHOT.jar" ] && return 0
   cd "$HOME"
-  git clone -b JeDI git@github.com:llogar/jcardsim.git
+  git clone -b JeDI https://github.com/llogar/jcardsim.git
   cd jcardsim
   mvn initialize
   mvn install
