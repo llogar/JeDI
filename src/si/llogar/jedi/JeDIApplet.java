@@ -291,7 +291,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             signatureKey.setS(PodpisInPrijava.EF_eOI_podpis_privKey, (short)0, (short)PodpisInPrijava.EF_eOI_podpis_privKey.length);
         }
         /* OpenSC sends precomputed SHA-1/SHA-256 digests and raw ECDSA data
-         * through the same PSO command. JxRyyy exposes the precomputed-hash
+         * through the same PSO command. JxR cards expose the precomputed-hash
          * entry point on the matching digest/ECDSA engines. Instantiate each
          * engine lazily so an unsupported, unused digest does not block the
          * other signing profiles. */
@@ -1760,7 +1760,12 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             } catch (CryptoException e) {
                 ISOException.throwIt(ISO7816.SW_FUNC_NOT_SUPPORTED);
             }
-            resetSecureState();
+            /* Without this try/catch block NXP JxR cards sometimes crash during signing */
+            try {
+                resetSecureState();
+            } catch (CryptoException e) {
+                ISOException.throwIt(ISO7816.SW_UNKNOWN);
+            }
             paceStage = (byte)0;
             ISOException.throwIt(ISO7816.SW_NO_ERROR);
         }
