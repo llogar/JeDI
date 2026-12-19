@@ -55,27 +55,6 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static final byte[] AID_eMRTD = {
         (byte)0xA0, (byte)0x00, (byte)0x00, (byte)0x02, (byte)0x47, (byte)0x10, (byte)0x01
     };
-    private static final short FID_MF = (short)0x3F00;
-    private static final short FID_DF = (short)0x5015;
-    private static final short FID_EF_ODF = (short)0x5031;
-    private static final short FID_EF_TokenInfo = (short)0x5032;
-    private static final short FID_EF_AODF = (short)0x7001;
-    private static final short FID_EF_PrKDF = (short)0x7002;
-    private static final short FID_EF_CDF = (short)0x7005;
-    private static final short FID_EF_TCDF = (short)0x7008;
-    private static final short FID_EF_DODF = (short)0x7006;
-    private static final short FID_EF_SKDF = (short)0x7003;
-    private static final short FID_EF_PuKDF = (short)0x7004;
-    private static final short FID_EF_eOI_prijava_privKey = (short)0x0021;
-    private static final short FID_EF_eOI_podpis_privKey = (short)0x0022;
-    private static final short FID_EF_eOI_prijava = (short)0x001D;
-    private static final short FID_EF_eOI_podpis = (short)0x001C;
-    private static final short FID_EF_SI_TRUST_eID_Visoka_raven = (short)0x001B;
-    private static final short FID_EF_SI_TRUST_eID_Podpis = (short)0x001A;
-    private static final short FID_EF_SI_TRUST_eID_Root = (short)0x0019;
-    private static final short FID_EF_SI_TRUST_Root = (short)0x0018;
-    private static final short FID_EF_PinInfo = (short)0xDC00;
-    private static final short FID_EF_cardapps = (short)0xDC02;
     private static final short FID_NormPIN = (short)0x0005;
     private static final short FID_PUK = (short)0x0006;
     private static final short FID_SignPIN = (short)0x0002;
@@ -83,9 +62,6 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static final byte REF_SignPIN = (byte)0x02;
     private static final byte REF_NormPIN = (byte)0x05;
     private static final byte REF_PUK = (byte)0x06;
-    private static final byte REF_EF_eOI_prijava_privKey = (byte)0xA1;
-    private static final byte REF_EF_eOI_podpis_privKey = (byte)0xA2;
-    private static final byte REF_EF_eOI_Prijava_brez_PIN_a_privKey = (byte)0xA1;
     private static final byte ECDSA_SHA1 = (byte)0x11;
     private static final byte ECDSA_SHA256 = (byte)0x21;
     private static final byte ECDSA_RAW = (byte)0x22;
@@ -93,77 +69,6 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static final byte[] E000_SEED = {
         (byte)0xEC, (byte)0x1A, (byte)0x4D, (byte)0x6A, (byte)0xA5, (byte)0x08, (byte)0xA1, (byte)0xDF
     };
-    private static final short FID_EF_C011 = (short)0xC011;
-    private static final short FID_EF_CCCC = (short)0xCCCC;
-    private static final short FID_EF_eOI_podpis_pubKey = (short)0x00A1;
-    private static final short FID_EF_eOI_prijava_pubKey = (short)0x00A2;
-    private static final byte[] EF_C011 = {
-        (byte)0x00, (byte)0x48, (byte)0x00, (byte)0x00,
-        (byte)0x00, (byte)0x60, (byte)0x00, (byte)0x20,
-        (byte)0x00, (byte)0x00, (byte)0x00, (byte)0x40,
-        (byte)0x00, (byte)0x44, (byte)0x00, (byte)0x04
-    };
-    private static final byte[] EF_CCCC = {(byte)0x11, (byte)0x22};
-    /* P-384 public key coordinates from the certificates in EF 001C and 001D,
-     * respectively. The leading 00 60 is the 96-byte coordinate length. */
-    private static final byte[] EF_eOI_podpis_pubKey = {
-        (byte)0x00, (byte)0x60,
-        (byte)0xA0, (byte)0xF4, (byte)0xFE, (byte)0xCE, (byte)0x88, (byte)0x1E,
-        (byte)0xCE, (byte)0xC4, (byte)0x72, (byte)0x12, (byte)0x4C, (byte)0x5B,
-        (byte)0x81, (byte)0xFE, (byte)0xE9, (byte)0x18, (byte)0xBC, (byte)0xBB,
-        (byte)0xC7, (byte)0x41, (byte)0x71, (byte)0x64, (byte)0xB6, (byte)0x02,
-        (byte)0x20, (byte)0x47, (byte)0x8B, (byte)0x9D, (byte)0xE3, (byte)0xE0,
-        (byte)0xDF, (byte)0x17, (byte)0x78, (byte)0x0A, (byte)0xA3, (byte)0x56,
-        (byte)0x56, (byte)0x2E, (byte)0x1D, (byte)0x8C, (byte)0x55, (byte)0x76,
-        (byte)0xD9, (byte)0xDD, (byte)0x2B, (byte)0xF4, (byte)0xE2, (byte)0x75,
-        (byte)0x5B, (byte)0xD8, (byte)0x79, (byte)0x92, (byte)0x2D, (byte)0x77,
-        (byte)0xCA, (byte)0x39, (byte)0x85, (byte)0x3A, (byte)0xA6, (byte)0x3E,
-        (byte)0x6F, (byte)0xD6, (byte)0x2D, (byte)0xC4, (byte)0x6C, (byte)0x4B,
-        (byte)0xB1, (byte)0xEC, (byte)0x4A, (byte)0x2A, (byte)0x9F, (byte)0xE3,
-        (byte)0x24, (byte)0x23, (byte)0x2C, (byte)0xE6, (byte)0x11, (byte)0x30,
-        (byte)0x7D, (byte)0x45, (byte)0xB6, (byte)0xA1, (byte)0xA5, (byte)0xA4,
-        (byte)0x8B, (byte)0xCC, (byte)0xD0, (byte)0x02, (byte)0x37, (byte)0xA7,
-        (byte)0xC6, (byte)0xA5, (byte)0xC8, (byte)0x63, (byte)0xE7, (byte)0x29
-    };
-    private static final byte[] EF_eOI_prijava_pubKey = {
-        (byte)0x00, (byte)0x60,
-        (byte)0x9D, (byte)0x58, (byte)0xCD, (byte)0xF5, (byte)0xA8, (byte)0xA3,
-        (byte)0x65, (byte)0x5A, (byte)0xB1, (byte)0xE2, (byte)0x48, (byte)0xB4,
-        (byte)0x73, (byte)0x25, (byte)0x0A, (byte)0x7B, (byte)0xB2, (byte)0x75,
-        (byte)0xBC, (byte)0xCA, (byte)0x08, (byte)0xD8, (byte)0x1C, (byte)0x4F,
-        (byte)0x49, (byte)0x88, (byte)0xE7, (byte)0x38, (byte)0x1F, (byte)0x66,
-        (byte)0x17, (byte)0xA6, (byte)0xD0, (byte)0x59, (byte)0x9E, (byte)0x2B,
-        (byte)0xBE, (byte)0x50, (byte)0xDB, (byte)0xE0, (byte)0x10, (byte)0xB5,
-        (byte)0x0E, (byte)0xC0, (byte)0x9E, (byte)0x45, (byte)0xE1, (byte)0xCE,
-        (byte)0x7B, (byte)0x98, (byte)0x08, (byte)0x73, (byte)0x19, (byte)0x3B,
-        (byte)0x0A, (byte)0x1D, (byte)0x66, (byte)0xEA, (byte)0x3F, (byte)0x55,
-        (byte)0xAC, (byte)0x8B, (byte)0xED, (byte)0xAA, (byte)0xB7, (byte)0x2E,
-        (byte)0xD1, (byte)0xEA, (byte)0x36, (byte)0xA1, (byte)0x47, (byte)0x9F,
-        (byte)0x50, (byte)0x1F, (byte)0xAD, (byte)0x60, (byte)0xD1, (byte)0xFA,
-        (byte)0x66, (byte)0x02, (byte)0x59, (byte)0xD4, (byte)0x2E, (byte)0xE5,
-        (byte)0xC4, (byte)0x75, (byte)0xA9, (byte)0x9F, (byte)0xCC, (byte)0x63,
-        (byte)0x4D, (byte)0x6B, (byte)0x0F, (byte)0x8A, (byte)0x2B, (byte)0x6A
-    };
-    private static final byte[] EF_eOI_Prijava_brez_PIN_a_pubKey = {
-        (byte)0x00, (byte)0x60,
-        (byte)0xD3, (byte)0xC0, (byte)0x8F, (byte)0x65, (byte)0xFE, (byte)0x81,
-        (byte)0x65, (byte)0x4E, (byte)0x35, (byte)0x64, (byte)0x47, (byte)0xC1,
-        (byte)0x8B, (byte)0x63, (byte)0xF2, (byte)0x99, (byte)0xDB, (byte)0xFD,
-        (byte)0x38, (byte)0x98, (byte)0x51, (byte)0x61, (byte)0x27, (byte)0x81,
-        (byte)0x1F, (byte)0x89, (byte)0x39, (byte)0x9A, (byte)0x9B, (byte)0xC8,
-        (byte)0x85, (byte)0xC2, (byte)0x9E, (byte)0xAB, (byte)0x03, (byte)0x26,
-        (byte)0x79, (byte)0x0C, (byte)0x0E, (byte)0x29, (byte)0x6A, (byte)0x8F,
-        (byte)0x58, (byte)0xC3, (byte)0xA7, (byte)0x59, (byte)0xF6, (byte)0xD0,
-        (byte)0x17, (byte)0x5D, (byte)0x7B, (byte)0x78, (byte)0x09, (byte)0x9E,
-        (byte)0x64, (byte)0xE9, (byte)0xE5, (byte)0x75, (byte)0x82, (byte)0xA7,
-        (byte)0x1D, (byte)0xA4, (byte)0xE5, (byte)0xBA, (byte)0x6B, (byte)0x95,
-        (byte)0x63, (byte)0xB8, (byte)0x78, (byte)0xAC, (byte)0xD0, (byte)0xF4,
-        (byte)0x59, (byte)0x86, (byte)0xF3, (byte)0x5B, (byte)0xB4, (byte)0x80,
-        (byte)0xFC, (byte)0x6C, (byte)0x69, (byte)0xA4, (byte)0x99, (byte)0x80,
-        (byte)0x65, (byte)0x7A, (byte)0x11, (byte)0x16, (byte)0xB6, (byte)0xB9,
-        (byte)0x29, (byte)0xFC, (byte)0xBD, (byte)0x70, (byte)0x7E, (byte)0x1D
-    };
-    private static final byte[] EMPTY_FILE = {};
     /* AID30 and AID31 are mutually selected applet instances of this package.
      * Share their CLEAR_ON_DESELECT scratch space so the second instance does
      * not exhaust JCOP transient RAM after the first instance has been used. */
@@ -376,14 +281,14 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (pinlessInstance) {
             pinlessKey = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE, KeyBuilder.LENGTH_EC_FP_384, false);
             setCurve((ECKey)pinlessKey, CurveData.G);
-            pinlessKey.setS(PinlessKeyData.SCALAR, (short)0, (short)PinlessKeyData.SCALAR.length);
+            pinlessKey.setS(PrijavaBrezPINa.EF_eOI_Prijava_brez_PIN_a_privKey, (short)0, (short)PrijavaBrezPINa.EF_eOI_Prijava_brez_PIN_a_privKey.length);
         } else {
             signingKey = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE, KeyBuilder.LENGTH_EC_FP_384, false);
             setCurve((ECKey)signingKey, CurveData.G);
-            signingKey.setS(SigningKeyData.SCALAR, (short)0, (short)SigningKeyData.SCALAR.length);
+            signingKey.setS(PodpisInPrijava.EF_eOI_prijava_privKey, (short)0, (short)PodpisInPrijava.EF_eOI_prijava_privKey.length);
             signatureKey = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE, KeyBuilder.LENGTH_EC_FP_384, false);
             setCurve((ECKey)signatureKey, CurveData.G);
-            signatureKey.setS(SigningKey2Data.SCALAR, (short)0, (short)SigningKey2Data.SCALAR.length);
+            signatureKey.setS(PodpisInPrijava.EF_eOI_podpis_privKey, (short)0, (short)PodpisInPrijava.EF_eOI_podpis_privKey.length);
         }
         /* OpenSC sends precomputed SHA-1/SHA-256 digests and raw ECDSA data
          * through the same PSO command. JxRyyy exposes the precomputed-hash
@@ -461,15 +366,11 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (bArray == null || bOffset >= bArray.length)
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
         short installEnd = (short)(bOffset + bLength);
-        if (P15Data.ODF == null) {
-            P15Data.initialize();
-            P15DataPinless.initialize();
-            P15DataFiles.initialize();
-            P15DataPinlessFiles.initialize();
-            /* Only on the first install, so that a later instance installed
-             * without parameters keeps the CAN that is already configured. */
+        /* EF.CAN ends with E000_SEED once written. Set the default only on the
+         * first install, so that a later instance installed without parameters
+         * keeps the CAN that is already configured. */
+        if (CardData.EF_CAN[16] != E000_SEED[0])
             createDefaultEncryptedCan();
-        }
         byte aidLength = bArray[bOffset];
         short aidOffset = (short)(bOffset + 1);
         if ((short)(aidOffset + aidLength) > installEnd || !isSupportedInstanceAid(bArray, aidOffset, aidLength))
@@ -1054,7 +955,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (ins == (byte)0xA4)
             return secureSelect(p1, p2, command, commandOffset, commandLength, response, responseOffset);
         if (ins == (byte)0xB0) {
-            if (selected == EF_CCCC && !isContactInterface())
+            if (selected == CommonFiles.EF_CCCC && !isContactInterface())
                 return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
             if ((p1 & (byte)0x80) != 0) {
                 if ((p1 & (byte)0x1F) != (byte)0x1C)
@@ -1126,12 +1027,12 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (ins == INS_MSE && p1 == (byte)0x81 && p2 == (byte)0xB6) {
             short alg = findTlv(command, commandOffset, commandLength, (byte)0x91);
             if (alg < 0 || command[(short)(alg + 1)] != (byte)2
-                    || (command[(short)(alg + 3)] != REF_EF_eOI_prijava_privKey
-                        && command[(short)(alg + 3)] != REF_EF_eOI_podpis_privKey))
+                    || (command[(short)(alg + 3)] != PodpisInPrijava.REF_EF_eOI_prijava_privKey
+                        && command[(short)(alg + 3)] != PodpisInPrijava.REF_EF_eOI_podpis_privKey))
                 return ISO7816.SW_WRONG_DATA;
             signAlgorithm = command[(short)(alg + 2)];
             signKeyReference = command[(short)(alg + 3)];
-            if (pinlessView() && signKeyReference != REF_EF_eOI_Prijava_brez_PIN_a_privKey)
+            if (pinlessView() && signKeyReference != PrijavaBrezPINa.REF_EF_eOI_Prijava_brez_PIN_a_privKey)
                 return ISO7816.SW_WRONG_DATA;
             if (signAlgorithm != ECDSA_SHA1 && signAlgorithm != ECDSA_SHA256 && signAlgorithm != ECDSA_RAW)
                 return ISO7816.SW_WRONG_DATA;
@@ -1242,9 +1143,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             return ISO7816.SW_FILE_NOT_FOUND;
         short fidOffset = (short)(offset + length - 2);
         short fid = (short)(((command[fidOffset] & 0xFF) << 8) | (command[(short)(fidOffset + 1)] & 0xFF));
-        if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00 && (fid == FID_EF_ODF || fid == FID_EF_TokenInfo))
+        if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00 && (fid == CommonFiles.FID_EF_ODF || fid == CommonFiles.FID_EF_TokenInfo))
             return ISO7816.SW_FILE_NOT_FOUND;
-        if (fid == FID_MF || fid == FID_DF)
+        if (fid == CommonFiles.FID_MF || fid == CommonFiles.FID_DF)
             selected = null;
         else {
             selected = pkcs15File(fid);
@@ -1262,54 +1163,76 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private byte[] pkcs15File(short fid) {
-        if (fid == FID_EF_ODF)
-            return pinlessView() ? P15DataPinless.ODF : P15Data.ODF;
-        if (fid == FID_EF_SKDF)
-            return pinlessView() ? P15DataPinlessFiles.SECRET_KEYS : P15DataFiles.SECRET_KEYS;
-        if (fid == FID_EF_PuKDF)
-            return pinlessView() ? P15DataPinlessFiles.PUBLIC_KEYS : P15DataFiles.PUBLIC_KEYS;
-        if (fid == FID_EF_TokenInfo)
-            return pinlessView() ? P15DataPinless.TOKEN_INFO : P15Data.TOKEN_INFO;
-        if (fid == FID_EF_AODF)
-            return pinlessView() ? P15DataPinlessFiles.AODF : P15DataFiles.AODF;
-        if (fid == FID_EF_PrKDF)
-            return pinlessView() ? P15DataPinlessFiles.PRKDF : P15DataFiles.PRKDF;
-        if (fid == FID_EF_CDF)
-            return pinlessView() ? P15DataPinlessFiles.CDF : P15DataFiles.CDF;
-        if (fid == FID_EF_TCDF)
-            return pinlessView() ? P15DataPinless.TRUSTED_CDF : P15Data.TRUSTED_CDF;
-        if (fid == FID_EF_DODF)
-            return pinlessView() ? P15DataPinlessFiles.DODF : P15DataFiles.DODF;
-        if (fid == FID_EF_eOI_prijava_privKey || (!pinlessView() && fid == FID_EF_eOI_podpis_privKey) || fid == FID_NormPIN || fid == FID_PUK || (!pinlessView() && fid == FID_SignPIN) || fid == FID_SIGNING_KEY)
-            return EMPTY_FILE;
         if (pinlessView()) {
-            if (fid == FID_EF_eOI_prijava)
-                return P15DataPinless.CERT_SIGN_AUTH;
-            if (fid == FID_EF_eOI_podpis)
-                return P15DataPinless.CERT_SIGN;
-            if (fid == FID_EF_SI_TRUST_eID_Visoka_raven)
-                return P15DataPinless.CERT_CA1;
-            if (fid == FID_EF_PinInfo)
-                return P15DataPinless.DATA_0;
-            if (fid == FID_EF_cardapps)
-                return P15DataPinless.DATA_1;
+            if (fid == CommonFiles.FID_EF_ODF)
+                return PrijavaBrezPINa.EF_ODF;
+            if (fid == CommonFiles.FID_EF_SKDF)
+                return PrijavaBrezPINa.EF_SKDF;
+            if (fid == CommonFiles.FID_EF_PuKDF)
+                return PrijavaBrezPINa.EF_PuKDF;
+            if (fid == CommonFiles.FID_EF_TokenInfo)
+                return PrijavaBrezPINa.EF_TokenInfo;
+            if (fid == CommonFiles.FID_EF_AODF)
+                return PrijavaBrezPINa.EF_AODF;
+            if (fid == CommonFiles.FID_EF_PrKDF)
+                return PrijavaBrezPINa.EF_PrKDF;
+            if (fid == CommonFiles.FID_EF_CDF)
+                return PrijavaBrezPINa.EF_CDF;
+            if (fid == CommonFiles.FID_EF_TCDF)
+                return PrijavaBrezPINa.EF_TCDF;
+            if (fid == CommonFiles.FID_EF_DODF)
+                return PrijavaBrezPINa.EF_DODF;
+            if (fid == PodpisInPrijava.FID_EF_eOI_prijava_privKey || fid == FID_NormPIN || fid == FID_PUK || fid == FID_SIGNING_KEY)
+                return CommonFiles.EMPTY_FILE;
+            if (fid == PrijavaBrezPINa_certs.FID_EF_eOI_Prijava_brez_PIN_a)
+                return PrijavaBrezPINa_certs.EF_eOI_Prijava_brez_PIN_a;
+            if (fid == PrijavaBrezPINa_certs.FID_EF_SI_TRUST_eID_Nizka_raven)
+                return PrijavaBrezPINa_certs.EF_SI_TRUST_eID_Nizka_raven;
+            if (fid == PrijavaBrezPINa_certs.FID_EF_SI_TRUST_eID_Root)
+                return PrijavaBrezPINa_certs.EF_SI_TRUST_eID_Root;
+            if (fid == CommonFiles.FID_EF_PinInfo)
+                return PrijavaBrezPINa.EF_PinInfo;
+            if (fid == PrijavaBrezPINa.FID_EF_eOI_Prijava_brez_PIN_a_pubKey)
+                return PrijavaBrezPINa.EF_eOI_Prijava_brez_PIN_a_pubKey;
         } else {
-            if (fid == FID_EF_eOI_prijava)
-                return P15Data.CERT_SIGN_AUTH;
-            if (fid == FID_EF_eOI_podpis)
-                return P15Data.CERT_SIGN;
-            if (fid == FID_EF_SI_TRUST_eID_Visoka_raven)
-                return P15Data.CERT_CA1;
-            if (fid == FID_EF_SI_TRUST_eID_Podpis)
-                return P15Data.CERT_CA2;
-            if (fid == FID_EF_SI_TRUST_eID_Root)
-                return P15Data.CERT_CA3;
-            if (fid == FID_EF_SI_TRUST_Root)
-                return P15Data.CERT_ROOT;
-            if (fid == FID_EF_PinInfo)
-                return P15Data.DATA_0;
-            if (fid == FID_EF_cardapps)
-                return P15Data.DATA_1;
+            if (fid == CommonFiles.FID_EF_ODF)
+                return PodpisInPrijava.EF_ODF;
+            if (fid == CommonFiles.FID_EF_SKDF)
+                return PodpisInPrijava.EF_SKDF;
+            if (fid == CommonFiles.FID_EF_PuKDF)
+                return PodpisInPrijava.EF_PuKDF;
+            if (fid == CommonFiles.FID_EF_TokenInfo)
+                return PodpisInPrijava.EF_TokenInfo;
+            if (fid == CommonFiles.FID_EF_AODF)
+                return PodpisInPrijava.EF_AODF;
+            if (fid == CommonFiles.FID_EF_PrKDF)
+                return PodpisInPrijava.EF_PrKDF;
+            if (fid == CommonFiles.FID_EF_CDF)
+                return PodpisInPrijava.EF_CDF;
+            if (fid == CommonFiles.FID_EF_TCDF)
+                return PodpisInPrijava.EF_TCDF;
+            if (fid == CommonFiles.FID_EF_DODF)
+                return PodpisInPrijava.EF_DODF;
+            if (fid == PodpisInPrijava.FID_EF_eOI_prijava_privKey || fid == PodpisInPrijava.FID_EF_eOI_podpis_privKey || fid == FID_NormPIN || fid == FID_SignPIN || fid == FID_PUK || fid == FID_SIGNING_KEY)
+                return CommonFiles.EMPTY_FILE;
+            if (fid == PodpisInPrijava_certs.FID_EF_eOI_prijava)
+                return PodpisInPrijava_certs.EF_eOI_prijava;
+            if (fid == PodpisInPrijava_certs.FID_EF_eOI_podpis)
+                return PodpisInPrijava_certs.EF_eOI_podpis;
+            if (fid == PodpisInPrijava_certs.FID_EF_SI_TRUST_eID_Visoka_raven)
+                return PodpisInPrijava_certs.EF_SI_TRUST_eID_Visoka_raven;
+            if (fid == PodpisInPrijava_certs.FID_EF_SI_TRUST_eID_Podpis)
+                return PodpisInPrijava_certs.EF_SI_TRUST_eID_Podpis;
+            if (fid == PodpisInPrijava_certs.FID_EF_SI_TRUST_eID_Root)
+                return PodpisInPrijava_certs.EF_SI_TRUST_eID_Root;
+            if (fid == PodpisInPrijava_certs.FID_EF_SI_TRUST_Root)
+                return PodpisInPrijava_certs.EF_SI_TRUST_Root;
+            if (fid == CommonFiles.FID_EF_PinInfo)
+                return PodpisInPrijava.EF_PinInfo;
+            if (fid == PodpisInPrijava.FID_EF_eOI_prijava_pubKey)
+                return PodpisInPrijava.EF_eOI_prijava_pubKey;
+            if (fid == PodpisInPrijava.FID_EF_eOI_podpis_pubKey)
+                return PodpisInPrijava.EF_eOI_podpis_pubKey;
         }
         if (fid == CardData.FID_EF_DIR)
             return CardData.EF_DIR;
@@ -1317,14 +1240,12 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             return CardData.EF_CAN;
         if (fid == CardData.FID_EF_CardAccess)
             return CardData.EF_CardAccess;
-        if (fid == FID_EF_C011)
-            return EF_C011;
-        if (fid == FID_EF_CCCC)
-            return EF_CCCC;
-        if (fid == FID_EF_eOI_podpis_pubKey)
-            return pinlessView() ? EF_eOI_Prijava_brez_PIN_a_pubKey : EF_eOI_podpis_pubKey;
-        if (fid == FID_EF_eOI_prijava_pubKey)
-            return EF_eOI_prijava_pubKey;
+        if (fid == CommonFiles.FID_EF_cardapps)
+            return CommonFiles.EF_cardapps;
+        if (fid == CommonFiles.FID_EF_C011)
+            return CommonFiles.EF_C011;
+        if (fid == CommonFiles.FID_EF_CCCC)
+            return CommonFiles.EF_CCCC;
         return null;
     }
 
@@ -1335,7 +1256,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private short writeFcp(byte[] target, short offset, short fid, short fileSize, boolean secureMessaging, byte selectP1) {
         short p = offset;
         short fcpFid = selectP1 == (byte)0x08 ? (short)0x0000 : fid;
-        if (fid == FID_MF) {
+        if (fid == CommonFiles.FID_MF) {
             target[p++] = (byte)0x6F;
             target[p++] = (byte)0x10;
             target[p++] = (byte)0x81;
@@ -1377,14 +1298,14 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             target[p++] = (byte)0x00;
             target[p++] = (byte)0x30;
             target[p++] = (byte)0xFF;
-        } else if (fid == FID_EF_PinInfo) {
+        } else if (fid == CommonFiles.FID_EF_PinInfo) {
             /* The original eOI DC00 FCI advertises 0000FF here, even though
              * its file size in tag 80 is 0150. Preserve that byte-for-byte. */
             target[p++] = (byte)0x00;
             target[p++] = (byte)0x00;
             target[p++] = (byte)0xFF;
         } else {
-            boolean hasLifecycleAttribute = secureMessaging && !pinlessView() && (fid == CardData.FID_EF_CAN || fid == FID_EF_eOI_podpis || fid == FID_EF_eOI_prijava);
+            boolean hasLifecycleAttribute = secureMessaging && !pinlessView() && (fid == CardData.FID_EF_CAN || fid == PodpisInPrijava_certs.FID_EF_eOI_podpis || fid == PodpisInPrijava_certs.FID_EF_eOI_prijava);
             target[p++] = hasLifecycleAttribute ? (byte)0x10 : (byte)0x00;
             target[p++] = (byte)0xFF;
             target[p++] = (byte)0xFF;
@@ -1848,13 +1769,13 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (p1 == (byte)0x81 && p2 == (byte)0xB6) {
             short alg = findTlv(buffer, cdataOffset, count, (byte)0x91);
             if (alg < 0 || buffer[(short)(alg + 1)] != (byte)2
-                    || (buffer[(short)(alg + 3)] != REF_EF_eOI_prijava_privKey
-                        && buffer[(short)(alg + 3)] != REF_EF_eOI_podpis_privKey)) {
+                    || (buffer[(short)(alg + 3)] != PodpisInPrijava.REF_EF_eOI_prijava_privKey
+                        && buffer[(short)(alg + 3)] != PodpisInPrijava.REF_EF_eOI_podpis_privKey)) {
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
             }
             signAlgorithm = buffer[(short)(alg + 2)];
             signKeyReference = buffer[(short)(alg + 3)];
-            if (pinlessView() && signKeyReference != REF_EF_eOI_Prijava_brez_PIN_a_privKey)
+            if (pinlessView() && signKeyReference != PrijavaBrezPINa.REF_EF_eOI_Prijava_brez_PIN_a_privKey)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
             if (signAlgorithm != ECDSA_SHA1 && signAlgorithm != ECDSA_SHA256 && signAlgorithm != ECDSA_RAW)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
@@ -2225,16 +2146,16 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     private boolean signingPinValidated() {
         if (pinlessView())
-            return signKeyReference == REF_EF_eOI_Prijava_brez_PIN_a_privKey;
-        if (signKeyReference == REF_EF_eOI_prijava_privKey)
+            return signKeyReference == PrijavaBrezPINa.REF_EF_eOI_Prijava_brez_PIN_a_privKey;
+        if (signKeyReference == PodpisInPrijava.REF_EF_eOI_prijava_privKey)
             return pinAuthenticated(REF_NormPIN);
-        if (signKeyReference == REF_EF_eOI_podpis_privKey)
+        if (signKeyReference == PodpisInPrijava.REF_EF_eOI_podpis_privKey)
             return pinAuthenticated(REF_SignPIN);
         return false;
     }
 
     private void consumeSignaturePin() {
-        if (!pinlessView() && signKeyReference == REF_EF_eOI_podpis_privKey)
+        if (!pinlessView() && signKeyReference == PodpisInPrijava.REF_EF_eOI_podpis_privKey)
             setPinAuthenticated(REF_SignPIN, false);
     }
 
@@ -2243,13 +2164,13 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         byte[] scalar;
         if (pinlessView()) {
             key = pinlessKey;
-            scalar = PinlessKeyData.SCALAR;
-        } else if (signKeyReference == REF_EF_eOI_podpis_privKey) {
+            scalar = PrijavaBrezPINa.EF_eOI_Prijava_brez_PIN_a_privKey;
+        } else if (signKeyReference == PodpisInPrijava.REF_EF_eOI_podpis_privKey) {
             key = signatureKey;
-            scalar = SigningKey2Data.SCALAR;
+            scalar = PodpisInPrijava.EF_eOI_podpis_privKey;
         } else {
             key = signingKey;
-            scalar = SigningKeyData.SCALAR;
+            scalar = PodpisInPrijava.EF_eOI_prijava_privKey;
         }
         /* J2R may invalidate the EC private-key object after a precomputed
          * ECDSA operation. Recreate it before the next operation if needed. */
@@ -2259,7 +2180,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             key.setS(scalar, (short)0, (short)scalar.length);
             if (pinlessView())
                 pinlessKey = key;
-            else if (signKeyReference == REF_EF_eOI_podpis_privKey)
+            else if (signKeyReference == PodpisInPrijava.REF_EF_eOI_podpis_privKey)
                 signatureKey = key;
             else
                 signingKey = key;
@@ -2318,9 +2239,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
         fidOffset = (short)(fidOffset + count - 2);
         short fid = (short)(((buffer[fidOffset] & 0xFF) << 8) | (buffer[(short)(fidOffset + 1)] & 0xFF));
-        if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00 && (fid == FID_EF_ODF || fid == FID_EF_TokenInfo))
+        if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00 && (fid == CommonFiles.FID_EF_ODF || fid == CommonFiles.FID_EF_TokenInfo))
             ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
-        if (fid == FID_MF || fid == FID_DF)
+        if (fid == CommonFiles.FID_MF || fid == CommonFiles.FID_DF)
             selected = null;
         else {
             selected = pkcs15File(fid);
@@ -2347,7 +2268,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private void readBinary(APDU apdu, byte[] buffer) {
-        if ((selected == CardData.EF_CAN || selected == EF_CCCC) && !isContactInterface())
+        if ((selected == CardData.EF_CAN || selected == CommonFiles.EF_CCCC) && !isContactInterface())
             ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
         if ((buffer[ISO7816.OFFSET_P1] & (byte)0x80) != 0) {
             if ((buffer[ISO7816.OFFSET_P1] & (byte)0x1F) != (byte)0x1C)

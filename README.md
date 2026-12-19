@@ -129,7 +129,13 @@ echo "12345678" | openssl dgst -sha256 -verify pubkey.der -signature signature.d
 - `certs` - mapa vsebuje certifikate, ki so uporabljeni v aplikaciji
 - `keys` - ključi za certifikate iz mape 'certs'
 - `src/si/llogar/jedi/JeDIApplet.java` – aplet
-- `src/si/llogar/jedi/*Data*.java` – testni ključi, certifikati, datoteke PKCS#15 in parametri krivulj
+- `src/si/llogar/jedi/PodpisInPrijava*.java` – testni ključi, certifikati in datoteke PKCS#15 aplikacije »Podpis in prijava«
+- `src/si/llogar/jedi/PrijavaBrezPINa*.java` – testni ključ, certifikati in datoteke PKCS#15 aplikacije »Prijava brez PIN-a«
+- `src/si/llogar/jedi/CommonFiles.java` – datoteke in oznake datotek (FID), skupne obema aplikacijama
+- `src/si/llogar/jedi/CardData.java` – datoteke na ravni kartice (EF.CardAccess, EF.DIR in EF.CAN)
+- `src/si/llogar/jedi/UserData.java` – privzete vrednosti PIN, PUK in CAN
+- `src/si/llogar/jedi/CurveData.java`, `src/si/llogar/jedi/PaceCurveData.java` – parametri krivulj
+- `src/si/llogar/jedi/ISO7816ext.java` – dodatne statusne besede ISO 7816
 - `tools/verify-cap.sh` – preverjanje datoteke CAP
 - `tools/JeDI-vsmartcard.sh` - zažene ali ustavi navidezno kartico in čitalnik
 - `tools/build_JeDI.sh` - enovrstičnica (oneliner), ki ustvari okolje, prevede aplikacijo in zažene nekaj testov (glej [Wiki](https://github.com/llogar/JeDI/wiki/JeDI-Wiki))
