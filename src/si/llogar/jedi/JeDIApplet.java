@@ -44,6 +44,7 @@ import javacardx.crypto.Cipher;
 /** JeDI - open source Slovenian eOI javacard implementation.
  * Implements the QES and pinless PKCS#15 application profiles. */
 public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
+    private static final boolean DEBUG = false;
     /* AID30 */
     private static final byte[] AID_PodpisInPrijava = {
         (byte)0xE8, (byte)0x28, (byte)0xBD, (byte)0x08, (byte)0x0F, (byte)0x01, (byte)0x4E, (byte)0x58, (byte)0x50, (byte)0x30
@@ -882,10 +883,23 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         short status;
         if (logicalCla == (byte)0xF3 && ins == INS_GET_DATA)
             status = ISO7816.SW_CLA_NOT_SUPPORTED;
-        else
+        else {
+            if (DEBUG) {
+                System.out.printf("After decrypt: INS=%02X P1=%02X P2=%02X len=%04X -", ins, buffer[ISO7816.OFFSET_P1],buffer[ISO7816.OFFSET_P2], commandDataLength);
+                for (short i = 0; i < commandDataLength; i++)
+                    System.out.printf(" %02X", work[300 + i] & 0xFF);
+                System.out.println();
+            }
             status = secureDispatch(ins, buffer[ISO7816.OFFSET_P1], buffer[ISO7816.OFFSET_P2], work, (short)300, commandDataLength, work, (short)800, SM_MAX_RESPONSE_DATA, do97, do97Length, buffer);
+        }
         if (status == ISO7816.SW_NO_ERROR)
             responseLength = lastResponseLength;
+        if (DEBUG) {
+            System.out.printf("Before encrypt: SW1=%02X SW2=%02X len=%04X -", (byte)(status/256), (byte)(status % 256), responseLength);
+            for (short i = 0; i < responseLength; i++)
+                System.out.printf(" %02X", work[800 + i] & 0xFF);
+            System.out.println();
+        }
         wrapAndSendSecure(apdu, work, (short)800, responseLength, status);
         Util.arrayFillNonAtomic(work, (short)0, (short)work.length, (byte)0);
     }
