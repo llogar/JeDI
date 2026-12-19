@@ -22,11 +22,10 @@ package si.llogar.jedi;
 import javacard.framework.Shareable;
 
 /** Narrow cross-applet interface for the shared Norm PIN and PUK. */
+
 public interface PinSharing extends Shareable {
-    short verify(byte reference, short firstThree, short middleThree,
-            short lastFour, short length);
-    short change(byte p1, byte p2, short firstThree, short middleThree,
-            short lastFour, short length);
+    short verify(byte reference, short firstThree, short middleThree, short lastFour, short length);
+    short change(byte p1, byte p2, short firstThree, short middleThree, short lastFour, short length);
     short unblock(byte p1, byte p2, short length);
     short retryStatus(byte reference);
     void clearClientSession();

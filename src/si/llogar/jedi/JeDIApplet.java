@@ -45,16 +45,13 @@ import javacardx.crypto.Cipher;
  * Implements the QES and pinless PKCS#15 application profiles. */
 public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static final byte[] AID_HIGH = {
-        (byte)0xE8, (byte)0x28, (byte)0xBD, (byte)0x08, (byte)0x0F,
-        (byte)0x01, (byte)0x4E, (byte)0x58, (byte)0x50, (byte)0x30
+        (byte)0xE8, (byte)0x28, (byte)0xBD, (byte)0x08, (byte)0x0F, (byte)0x01, (byte)0x4E, (byte)0x58, (byte)0x50, (byte)0x30
     };
     private static final byte[] AID_PINLESS = {
-        (byte)0xE8, (byte)0x28, (byte)0xBD, (byte)0x08, (byte)0x0F,
-        (byte)0x01, (byte)0x4E, (byte)0x58, (byte)0x50, (byte)0x31
+        (byte)0xE8, (byte)0x28, (byte)0xBD, (byte)0x08, (byte)0x0F, (byte)0x01, (byte)0x4E, (byte)0x58, (byte)0x50, (byte)0x31
     };
     private static final byte[] AID_MRTD = {
-        (byte)0xA0, (byte)0x00, (byte)0x00, (byte)0x02,
-        (byte)0x47, (byte)0x10, (byte)0x01
+        (byte)0xA0, (byte)0x00, (byte)0x00, (byte)0x02, (byte)0x47, (byte)0x10, (byte)0x01
     };
     private static final short FID_MF = (short)0x3F00;
     private static final short FID_DIR = (short)0x2F00;
@@ -85,8 +82,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static final short FID_ENCRYPTED_CAN = (short)0xE000;
     /* Fixed E000 key-derivation serial; only the CAN is configurable at install. */
     private static final byte[] E000_SERIAL = {
-        (byte)0xEC,(byte)0x1A,(byte)0x4D,(byte)0x6A,
-        (byte)0xA5,(byte)0x08,(byte)0xA1,(byte)0xDF
+        (byte)0xEC, (byte)0x1A, (byte)0x4D, (byte)0x6A, (byte)0xA5, (byte)0x08, (byte)0xA1, (byte)0xDF
     };
     private static final short FID_CARDACCESS = (short)0x011C;
     private static final short FID_C011 = (short)0xC011;
@@ -198,10 +194,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         (byte)'1',(byte)'2',(byte)'3',(byte)'4',(byte)'5',(byte)'6'
     };
     private static final byte[] PACE_CAN_MAGIC_KEY = {
-        (byte)0xC8,(byte)0x12,(byte)0x0F,(byte)0xD8,(byte)0x21,(byte)0x20,(byte)0x1F,(byte)0x77,
-        (byte)0xF1,(byte)0x83,(byte)0x9D,(byte)0xD8,(byte)0x86,(byte)0xB0,(byte)0x5C,(byte)0xF2,
-        (byte)0x4F,(byte)0x7E,(byte)0x52,(byte)0x66,(byte)0xE5,(byte)0x87,(byte)0x89,(byte)0x2B,
-        (byte)0xF4,(byte)0xC5,(byte)0xE5,(byte)0x4C,(byte)0x54,(byte)0xA1,(byte)0x55,(byte)0x30
+        (byte)0xC8, (byte)0x12, (byte)0x0F, (byte)0xD8, (byte)0x21, (byte)0x20, (byte)0x1F, (byte)0x77, (byte)0xF1, (byte)0x83, (byte)0x9D, (byte)0xD8, (byte)0x86, (byte)0xB0, (byte)0x5C, (byte)0xF2,
+        (byte)0x4F, (byte)0x7E, (byte)0x52, (byte)0x66, (byte)0xE5, (byte)0x87, (byte)0x89, (byte)0x2B, (byte)0xF4, (byte)0xC5, (byte)0xE5, (byte)0x4C, (byte)0x54, (byte)0xA1, (byte)0x55, (byte)0x30
     };
     private static final byte[] DEMO_PUK = {
         (byte)'9',(byte)'8',(byte)'7',(byte)'6',(byte)'5',
@@ -275,13 +269,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private boolean runtimeInitialized;
 
     protected JeDIApplet(byte[] aid, short aidOffset, byte aidLength) {
-        mrtdInstance = aidLength == (byte)AID_MRTD.length
-                && Util.arrayCompare(aid, aidOffset, AID_MRTD, (short)0,
-                        (short)AID_MRTD.length) == 0;
-        pinlessInstance = aidLength == AID_PINLESS.length
-                && aid[(short)(aidOffset + aidLength - 1)] == (byte)0x31;
-        viewSwitched = JCSystem.makeTransientBooleanArray((short)1,
-                JCSystem.CLEAR_ON_DESELECT);
+        mrtdInstance = aidLength == (byte)AID_MRTD.length && Util.arrayCompare(aid, aidOffset, AID_MRTD, (short)0, (short)AID_MRTD.length) == 0;
+        pinlessInstance = aidLength == AID_PINLESS.length && aid[(short)(aidOffset + aidLength - 1)] == (byte)0x31;
+        viewSwitched = JCSystem.makeTransientBooleanArray((short)1, JCSystem.CLEAR_ON_DESELECT);
         register(aid, aidOffset, aidLength);
     }
 
@@ -299,18 +289,15 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
                 && length != (short)AID_MRTD.length
                 && length != (short)(AID_MRTD.length + 2))
             return 0;
-        if (Util.arrayCompare(data, offset, AID_MRTD, (short)0,
-                (short)AID_MRTD.length) == 0) {
+        if (Util.arrayCompare(data, offset, AID_MRTD, (short)0, (short)AID_MRTD.length) == 0) {
             mrtdView = true;
             return (short)AID_MRTD.length;
         }
         mrtdView = false;
         boolean pinless;
-        if (Util.arrayCompare(data, offset, AID_PINLESS, (short)0,
-                (short)AID_PINLESS.length) == 0)
+        if (Util.arrayCompare(data, offset, AID_PINLESS, (short)0, (short)AID_PINLESS.length) == 0)
             pinless = true;
-        else if (Util.arrayCompare(data, offset, AID_HIGH, (short)0,
-                (short)AID_HIGH.length) == 0)
+        else if (Util.arrayCompare(data, offset, AID_HIGH, (short)0, (short)AID_HIGH.length) == 0)
             pinless = false;
         else
             return 0;
@@ -318,13 +305,15 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (viewSwitched[0] != switched) {
             /* PIN authentication is card-wide and survives AID view changes. */
             viewSwitched[0] = switched;
-            if (pinlessInstance) clearSharedClientSession();
+            if (pinlessInstance)
+                clearSharedClientSession();
         }
         return (short)AID_HIGH.length;
     }
 
     private void initRuntimeState() {
-        if (runtimeInitialized) return;
+        if (runtimeInitialized)
+            return;
         initPinObjects();
         if (sharedWork == null) {
             /* 1900 bytes covers the 636-byte leaf plus padding and the SM
@@ -352,10 +341,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private void initPinObjects() {
-        if (sharedPinAuthentication == null) {
-            sharedPinAuthentication = JCSystem.makeTransientBooleanArray(
-                    (short)3, JCSystem.CLEAR_ON_RESET);
-        }
+        if (sharedPinAuthentication == null)
+            sharedPinAuthentication = JCSystem.makeTransientBooleanArray((short)3, JCSystem.CLEAR_ON_RESET);
         if (pin == null) {
             pin = new OwnerPIN(NORMAL_PIN_TRIES, PIN_LENGTH);
             pin.update(DEMO_PIN, (short)0, PIN_LENGTH);
@@ -369,11 +356,10 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private void initPaceCrypto() {
-        if (paceCryptoInitialized) return;
-        smSessionKey = (AESKey)KeyBuilder.buildKey(KeyBuilder.TYPE_AES,
-                KeyBuilder.LENGTH_AES_256, false);
-        smMacKey = (AESKey)KeyBuilder.buildKey(KeyBuilder.TYPE_AES,
-                KeyBuilder.LENGTH_AES_256, false);
+        if (paceCryptoInitialized)
+            return;
+        smSessionKey = (AESKey)KeyBuilder.buildKey(KeyBuilder.TYPE_AES, KeyBuilder.LENGTH_AES_256, false);
+        smMacKey = (AESKey)KeyBuilder.buildKey(KeyBuilder.TYPE_AES, KeyBuilder.LENGTH_AES_256, false);
         aesCbc = Cipher.getInstance(Cipher.ALG_AES_BLOCK_128_CBC_NOPAD, false);
         aesEcb = Cipher.getInstance(Cipher.ALG_AES_BLOCK_128_ECB_NOPAD, false);
         paceMapping = KeyAgreement.getInstance(KeyAgreement.ALG_EC_PACE_GM, false);
@@ -382,8 +368,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         sha256 = MessageDigest.getInstance(MessageDigest.ALG_SHA_256, false);
         paceKey = (AESKey)KeyBuilder.buildKey(KeyBuilder.TYPE_AES, KeyBuilder.LENGTH_AES_256, false);
         random = RandomData.getInstance(RandomData.ALG_SECURE_RANDOM);
-        nonceScalar = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE,
-                KeyBuilder.LENGTH_EC_FP_256, false);
+        nonceScalar = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE, KeyBuilder.LENGTH_EC_FP_256, false);
         setPaceCurve((ECKey)nonceScalar);
         mappingPair = new KeyPair(KeyPair.ALG_EC_FP, KeyBuilder.LENGTH_EC_FP_256);
         ephemeralPair = new KeyPair(KeyPair.ALG_EC_FP, KeyBuilder.LENGTH_EC_FP_256);
@@ -391,26 +376,22 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private void initSigningCrypto() {
-        if (signingCryptoInitialized) return;
+        if (signingCryptoInitialized)
+            return;
         if (pinlessInstance) {
-            pinlessKey = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE,
-                    KeyBuilder.LENGTH_EC_FP_384, false);
+            pinlessKey = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE, KeyBuilder.LENGTH_EC_FP_384, false);
             setCurve((ECKey)pinlessKey, CurveData.G);
-            pinlessKey.setS(PinlessKeyData.SCALAR, (short)0,
-                    (short)PinlessKeyData.SCALAR.length);
+            pinlessKey.setS(PinlessKeyData.SCALAR, (short)0, (short)PinlessKeyData.SCALAR.length);
         } else {
-            signingKey = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE,
-                    KeyBuilder.LENGTH_EC_FP_384, false);
+            signingKey = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE, KeyBuilder.LENGTH_EC_FP_384, false);
             setCurve((ECKey)signingKey, CurveData.G);
             signingKey.setS(SigningKeyData.SCALAR, (short)0, (short)SigningKeyData.SCALAR.length);
-            signatureKey = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE,
-                    KeyBuilder.LENGTH_EC_FP_384, false);
+            signatureKey = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE, KeyBuilder.LENGTH_EC_FP_384, false);
             setCurve((ECKey)signatureKey, CurveData.G);
-            signatureKey.setS(SigningKey2Data.SCALAR, (short)0,
-                    (short)SigningKey2Data.SCALAR.length);
+            signatureKey.setS(SigningKey2Data.SCALAR, (short)0, (short)SigningKey2Data.SCALAR.length);
         }
         /* OpenSC sends precomputed SHA-1/SHA-256 digests and raw ECDSA data
-         * through the same PSO command. J2R110 exposes the precomputed-hash
+         * through the same PSO command. JxRyyy exposes the precomputed-hash
          * entry point on the matching digest/ECDSA engines. Instantiate each
          * engine lazily so an unsupported, unused digest does not block the
          * other signing profiles. */
@@ -420,14 +401,12 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private Signature precomputedSigner() {
         if (signAlgorithm == (byte)0x11) {
             if (ecdsaSha1Precomp == null)
-                ecdsaSha1Precomp = Signature.getInstance(MessageDigest.ALG_SHA,
-                        Signature.SIG_CIPHER_ECDSA, Cipher.PAD_NULL, false);
+                ecdsaSha1Precomp = Signature.getInstance(MessageDigest.ALG_SHA, Signature.SIG_CIPHER_ECDSA, Cipher.PAD_NULL, false);
             return ecdsaSha1Precomp;
         }
         if (signAlgorithm == (byte)0x21) {
             if (ecdsaSha256Precomp == null)
-                ecdsaSha256Precomp = Signature.getInstance(MessageDigest.ALG_SHA_256,
-                        Signature.SIG_CIPHER_ECDSA, Cipher.PAD_NULL, false);
+                ecdsaSha256Precomp = Signature.getInstance(MessageDigest.ALG_SHA_256, Signature.SIG_CIPHER_ECDSA, Cipher.PAD_NULL, false);
             return ecdsaSha256Precomp;
         }
         if (ecdsaSignaturePrecomp == null)
@@ -440,25 +419,24 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
      * The caller caches the result, so this runs once per applet instance. */
     private static Signature findSha384Signer() {
         try {
-            return Signature.getInstance(MessageDigest.ALG_SHA_384,
-                    Signature.SIG_CIPHER_ECDSA, Cipher.PAD_NULL, false);
+            return Signature.getInstance(MessageDigest.ALG_SHA_384, Signature.SIG_CIPHER_ECDSA, Cipher.PAD_NULL, false);
         } catch (CryptoException e) {
-            if (e.getReason() != CryptoException.NO_SUCH_ALGORITHM) throw e;
+            if (e.getReason() != CryptoException.NO_SUCH_ALGORITHM)
+                throw e;
         }
         try {
             return Signature.getInstance(Signature.ALG_ECDSA_SHA_384, false);
         } catch (CryptoException e) {
-            if (e.getReason() != CryptoException.NO_SUCH_ALGORITHM) throw e;
+            if (e.getReason() != CryptoException.NO_SUCH_ALGORITHM)
+                throw e;
         }
         return Signature.getInstance(MessageDigest.ALG_NULL,
-                Signature.SIG_CIPHER_ECDSA, Cipher.PAD_NULL, false);
+            Signature.SIG_CIPHER_ECDSA, Cipher.PAD_NULL, false);
     }
 
-    /* EOI's raw ECDSA profile uses a P-384-sized precomputed digest. */
-    private short copyRawEcdsaDigest(byte[] source, short sourceOffset,
-            short sourceLength) {
-        Util.arrayCopyNonAtomic(source, sourceOffset, work, (short)1600,
-                (short)48);
+    /* eOI's raw ECDSA profile uses a P-384-sized precomputed digest. */
+    private short copyRawEcdsaDigest(byte[] source, short sourceOffset, short sourceLength) {
+        Util.arrayCopyNonAtomic(source, sourceOffset, work, (short)1600, (short)48);
         return (short)48;
     }
 
@@ -485,9 +463,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private static void installInstance(byte[] bArray, short bOffset, byte bLength) {
-        if (bArray == null || bOffset >= bArray.length) {
+        if (bArray == null || bOffset >= bArray.length)
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-        }
         short installEnd = (short)(bOffset + bLength);
         if (CardData.DIR == null) {
             CardData.initialize();
@@ -498,10 +475,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         byte aidLength = bArray[bOffset];
         short aidOffset = (short)(bOffset + 1);
-        if ((short)(aidOffset + aidLength) > installEnd
-                || !isSupportedInstanceAid(bArray, aidOffset, aidLength)) {
+        if ((short)(aidOffset + aidLength) > installEnd || !isSupportedInstanceAid(bArray, aidOffset, aidLength))
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-        }
         short instanceAIDOffset = aidOffset;
         byte instanceAIDLength = aidLength;
         short parameterOffset = (short)(aidOffset + aidLength);
@@ -512,15 +487,11 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
                 short appDataLength = (short)(bArray[parameterOffset++] & 0xFF);
                 if ((short)(parameterOffset + appDataLength) > installEnd)
                     ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-                if (appDataLength >= (short)2 && bArray[parameterOffset] == (byte)0xC9
-                        && (short)(bArray[(short)(parameterOffset + 1)] & 0xFF)
-                                == (short)(appDataLength - 2)) {
+                if (appDataLength >= (short)2 && bArray[parameterOffset] == (byte)0xC9 && (short)(bArray[(short)(parameterOffset + 1)] & 0xFF) == (short)(appDataLength - 2)) {
                     parameterOffset += (short)2;
                     appDataLength -= (short)2;
                 }
-                if (appDataLength >= (short)3 && bArray[parameterOffset] == (byte)0xE1
-                        && (short)(bArray[(short)(parameterOffset + 1)] & 0xFF)
-                                <= (short)(appDataLength - 2)) {
+                if (appDataLength >= (short)3 && bArray[parameterOffset] == (byte)0xE1 && (short)(bArray[(short)(parameterOffset + 1)] & 0xFF) <= (short)(appDataLength - 2)) {
                     byte profileAidLength = bArray[(short)(parameterOffset + 1)];
                     instanceAIDOffset = (short)(parameterOffset + 2);
                     instanceAIDLength = profileAidLength;
@@ -537,13 +508,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     private static boolean isSupportedInstanceAid(byte[] aid, short offset, byte length) {
         return (length == (byte)AID_HIGH.length
-                    && (Util.arrayCompare(aid, offset, AID_HIGH, (short)0,
-                            (short)AID_HIGH.length) == 0
-                        || Util.arrayCompare(aid, offset, AID_PINLESS, (short)0,
-                            (short)AID_PINLESS.length) == 0))
-                || (length == (byte)AID_MRTD.length
-                    && Util.arrayCompare(aid, offset, AID_MRTD, (short)0,
-                            (short)AID_MRTD.length) == 0);
+                    && (Util.arrayCompare(aid, offset, AID_HIGH, (short)0, (short)AID_HIGH.length) == 0
+                        || Util.arrayCompare(aid, offset, AID_PINLESS, (short)0, (short)AID_PINLESS.length) == 0))
+                || (length == (byte)AID_MRTD.length && Util.arrayCompare(aid, offset, AID_MRTD, (short)0, (short)AID_MRTD.length) == 0);
     }
 
     /* App-specific install parameters are E0 01 || CAN || PIN || PUK,
@@ -552,17 +519,15 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static void configureEncryptedCan(byte[] params, short offset, short length) {
         /* Some installers pass the C9 application-parameter TLV intact;
          * others pass only its value to Applet.install(). */
-        if (length >= (short)2 && params[offset] == (byte)0xC9
-                && (short)(params[(short)(offset + 1)] & 0xFF) == (short)(length - 2)) {
+        if (length >= (short)2 && params[offset] == (byte)0xC9 && (short)(params[(short)(offset + 1)] & 0xFF) == (short)(length - 2)) {
             offset += (short)2;
             length -= (short)2;
         }
-        if (length == (short)0) return;
-        if (length == (short)2 && params[offset] == (byte)0xC9
-                && params[(short)(offset + 1)] == (byte)0x00)
+        if (length == (short)0)
             return;
-        if (length != (short)24 || params[offset] != (byte)0xE0
-                || params[(short)(offset + 1)] != (byte)0x01)
+        if (length == (short)2 && params[offset] == (byte)0xC9 && params[(short)(offset + 1)] == (byte)0x00)
+            return;
+        if (length != (short)24 || params[offset] != (byte)0xE0 || params[(short)(offset + 1)] != (byte)0x01)
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
         for (short i = 0; i < (short)6; i++) {
             byte digit = params[(short)(offset + 2 + i)];
@@ -579,10 +544,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             if (digit < (byte)'0' || digit > (byte)'9')
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
         }
-        Util.arrayCopyNonAtomic(params, (short)(offset + 8), DEMO_PIN,
-                (short)0, PIN_LENGTH);
-        Util.arrayCopyNonAtomic(params, (short)(offset + 14), DEMO_PUK,
-                (short)0, PUK_LENGTH);
+        Util.arrayCopyNonAtomic(params, (short)(offset + 8), DEMO_PIN, (short)0, PIN_LENGTH);
+        Util.arrayCopyNonAtomic(params, (short)(offset + 14), DEMO_PUK, (short)0, PUK_LENGTH);
         try {
             createEncryptedCan(params, (short)(offset + 2));
         } catch (CryptoException e) {
@@ -601,23 +564,17 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         final short plaintext = (short)128;
         final short zero = (short)144;
         byte[] scratch = new byte[160];
-        AESKey key = (AESKey)KeyBuilder.buildKey(KeyBuilder.TYPE_AES,
-                KeyBuilder.LENGTH_AES_256, false);
+        AESKey key = (AESKey)KeyBuilder.buildKey(KeyBuilder.TYPE_AES, KeyBuilder.LENGTH_AES_256, false);
         Cipher aes = Cipher.getInstance(Cipher.ALG_AES_BLOCK_128_ECB_NOPAD, false);
         key.setKey(PACE_CAN_MAGIC_KEY, (short)0);
-        deriveCanKeyHalf(E000_SERIAL, (byte)1,
-                key, aes, scratch, base, doubled, roundInput, roundValue,
-                serialBlock, zero, key1);
-        deriveCanKeyHalf(E000_SERIAL, (byte)2,
-                key, aes, scratch, base, doubled, roundInput, roundValue,
-                serialBlock, zero, key2);
+        deriveCanKeyHalf(E000_SERIAL, (byte)1, key, aes, scratch, base, doubled, roundInput, roundValue, serialBlock, zero, key1);
+        deriveCanKeyHalf(E000_SERIAL, (byte)2, key, aes, scratch, base, doubled, roundInput, roundValue, serialBlock, zero, key2);
 
         Util.arrayCopyNonAtomic(params, canOffset, scratch, plaintext, (short)6);
         key.setKey(scratch, key1);
         aes.init(key, Cipher.MODE_ENCRYPT);
         aes.doFinal(scratch, plaintext, (short)16, CardData.ENCRYPTED_CAN, (short)0);
-        Util.arrayCopyNonAtomic(E000_SERIAL, (short)0, CardData.ENCRYPTED_CAN,
-                (short)16, (short)8);
+        Util.arrayCopyNonAtomic(E000_SERIAL, (short)0, CardData.ENCRYPTED_CAN, (short)16, (short)8);
         key.clearKey();
         Util.arrayFillNonAtomic(scratch, (short)0, (short)scratch.length, (byte)0);
     }
@@ -642,8 +599,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         Util.arrayCopyNonAtomic(serial, (short)0, scratch, serialBlock, (short)8);
         scratch[(short)(serialBlock + 8)] = (byte)0x80;
         for (short i = 0; i < (short)16; i++)
-            scratch[(short)(base + i)] ^= (byte)(scratch[(short)(serialBlock + i)]
-                    ^ scratch[(short)(roundValue + i)]);
+            scratch[(short)(base + i)] ^= (byte)(scratch[(short)(serialBlock + i)] ^ scratch[(short)(roundValue + i)]);
         aes.init(key, Cipher.MODE_ENCRYPT);
         aes.doFinal(scratch, base, (short)16, scratch, keyOffset);
     }
@@ -651,7 +607,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     public boolean select() {
         /* Keep AID31 selection lightweight. Its runtime buffers are allocated
          * on the first non-SELECT APDU, after the JCRE has accepted the AID. */
-        if (!pinlessInstance) initRuntimeState();
+        if (!pinlessInstance)
+            initRuntimeState();
         mrtdView = false;
         viewSwitched[0] = false;
         selected = null;
@@ -663,33 +620,45 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     public void deselect() {
         mrtdView = false;
         selected = null;
-        if (pinlessInstance) clearSharedClientSession();
+        if (pinlessInstance)
+            clearSharedClientSession();
         resetSecureState();
         paceStage = (byte)0;
     }
 
     private void resetSecureState() {
-        if (pinlessInstance) clearSharedClientSession();
+        if (pinlessInstance)
+            clearSharedClientSession();
         pinUnblockAuthorized = (byte)0;
         secureSession = false;
-        if (smSessionKey != null) smSessionKey.clearKey();
-        if (smMacKey != null) smMacKey.clearKey();
-        if (paceKey != null) paceKey.clearKey();
-        if (nonceScalar != null) nonceScalar.clearKey();
-        if (pinlessKey != null) pinlessKey.clearKey();
-        if (mappingPair != null) { mappingPair.getPrivate().clearKey(); mappingPair.getPublic().clearKey(); }
-        if (ephemeralPair != null) { ephemeralPair.getPrivate().clearKey(); ephemeralPair.getPublic().clearKey(); }
-        if (ssc != null) Util.arrayFillNonAtomic(ssc, (short)0, (short)ssc.length, (byte)0);
+        if (smSessionKey != null)
+            smSessionKey.clearKey();
+        if (smMacKey != null)
+            smMacKey.clearKey();
+        if (paceKey != null)
+            paceKey.clearKey();
+        if (nonceScalar != null)
+            nonceScalar.clearKey();
+        if (pinlessKey != null)
+            pinlessKey.clearKey();
+        if (mappingPair != null) {
+            mappingPair.getPrivate().clearKey();
+            mappingPair.getPublic().clearKey();
+        }
+        if (ephemeralPair != null) {
+            ephemeralPair.getPrivate().clearKey();
+            ephemeralPair.getPublic().clearKey();
+        }
+        if (ssc != null)
+            Util.arrayFillNonAtomic(ssc, (short)0, (short)ssc.length, (byte)0);
         if (paceNonce != null)
             Util.arrayFillNonAtomic(paceNonce, (short)0, (short)paceNonce.length, (byte)0);
-        if (work != null) Util.arrayFillNonAtomic(work, (short)0, (short)work.length, (byte)0);
+        if (work != null)
+            Util.arrayFillNonAtomic(work, (short)0, (short)work.length, (byte)0);
     }
 
-    public javacard.framework.Shareable getShareableInterfaceObject(
-            javacard.framework.AID clientAID, byte parameter) {
-        if (!pinlessInstance && parameter == (byte)0
-                && (clientAID.equals(AID_PINLESS, (short)0, (byte)AID_PINLESS.length)
-                    || clientAID.equals(AID_MRTD, (short)0, (byte)AID_MRTD.length))) {
+    public javacard.framework.Shareable getShareableInterfaceObject(javacard.framework.AID clientAID, byte parameter) {
+        if (!pinlessInstance && parameter == (byte)0 && (clientAID.equals(AID_PINLESS, (short)0, (byte)AID_PINLESS.length) || clientAID.equals(AID_MRTD, (short)0, (byte)AID_MRTD.length))) {
             initPinObjects();
             return this;
         }
@@ -697,17 +666,17 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private void clearSharedClientSession() {
-        if (pinService != null) pinService.clearClientSession();
+        if (pinService != null)
+            pinService.clearClientSession();
     }
 
     private void ensurePinService() {
-        if (!pinlessInstance && !mrtdInstance) return;
+        if (!pinlessInstance && !mrtdInstance)
+            return;
         if (pinService == null) {
-            javacard.framework.AID owner = JCSystem.lookupAID(
-                    AID_HIGH, (short)0, (byte)AID_HIGH.length);
-            if (owner != null) {
+            javacard.framework.AID owner = JCSystem.lookupAID(AID_HIGH, (short)0, (byte)AID_HIGH.length);
+            if (owner != null)
                 pinService = (PinSharing)JCSystem.getAppletShareableInterfaceObject(owner, (byte)0);
-            }
         }
     }
 
@@ -715,19 +684,23 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         short firstThree = 0;
         short middleThree = 0;
         short lastFour = 0;
-        if (length != PIN_LENGTH && length != PUK_LENGTH) return ISO7816.SW_WRONG_LENGTH;
+        if (length != PIN_LENGTH && length != PUK_LENGTH)
+            return ISO7816.SW_WRONG_LENGTH;
         for (short i = 0; i < length; i++) {
             byte digit = data[(short)(offset + i)];
-            if (digit < (byte)'0' || digit > (byte)'9') return ISO7816.SW_WRONG_DATA;
-            if (i < (short)3) firstThree = (short)(firstThree * 10 + digit - (byte)'0');
-            else if (i < (short)6) middleThree = (short)(middleThree * 10 + digit - (byte)'0');
-            else lastFour = (short)(lastFour * 10 + digit - (byte)'0');
+            if (digit < (byte)'0' || digit > (byte)'9')
+                return ISO7816.SW_WRONG_DATA;
+            if (i < (short)3)
+                firstThree = (short)(firstThree * 10 + digit - (byte)'0');
+            else if (i < (short)6)
+                middleThree = (short)(middleThree * 10 + digit - (byte)'0');
+            else
+                lastFour = (short)(lastFour * 10 + digit - (byte)'0');
         }
         try {
             ensurePinService();
             if (pinService != null) {
-                short result = pinService.verify(reference, firstThree, middleThree,
-                        lastFour, length);
+                short result = pinService.verify(reference, firstThree, middleThree, lastFour, length);
                 return result;
             }
         } catch (RuntimeException e) {
@@ -739,13 +712,11 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private short verifyLocalPin(byte reference, byte[] data, short offset, short length) {
-        if ((reference != (byte)0x02 && reference != (byte)0x05
-                    && reference != (byte)0x06)
-                || length != (reference == (byte)0x06 ? PUK_LENGTH : PIN_LENGTH))
+        if ((reference != (byte)0x02 && reference != (byte)0x05 && reference != (byte)0x06) || length != (reference == (byte)0x06 ? PUK_LENGTH : PIN_LENGTH))
             return ISO7816.SW_WRONG_LENGTH;
-        OwnerPIN target = reference == (byte)0x06 ? puk
-                : (reference == (byte)0x02 ? signaturePin : pin);
-        if (target == null) return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
+        OwnerPIN target = reference == (byte)0x06 ? puk : (reference == (byte)0x02 ? signaturePin : pin);
+        if (target == null)
+            return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
         if (!target.check(data, offset, (byte)length)) {
             setPinAuthenticated(reference, false);
             return (short)(0x63C0 | target.getTriesRemaining());
@@ -762,16 +733,20 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             return ISO7816.SW_WRONG_LENGTH;
         for (short i = 0; i < length; i++) {
             byte digit = data[(short)(offset + i)];
-            if (digit < (byte)'0' || digit > (byte)'9') return ISO7816.SW_WRONG_DATA;
-            if (i < (short)3) firstThree = (short)(firstThree * 10 + digit - (byte)'0');
-            else if (i < (short)6) middleThree = (short)(middleThree * 10 + digit - (byte)'0');
-            else lastFour = (short)(lastFour * 10 + digit - (byte)'0');
+            if (digit < (byte)'0' || digit > (byte)'9')
+                return ISO7816.SW_WRONG_DATA;
+            if (i < (short)3)
+                firstThree = (short)(firstThree * 10 + digit - (byte)'0');
+            else if (i < (short)6)
+                middleThree = (short)(middleThree * 10 + digit - (byte)'0');
+            else
+                lastFour = (short)(lastFour * 10 + digit - (byte)'0');
         }
         try {
             ensurePinService();
-            if (pinService == null) return ISO7816.SW_FUNC_NOT_SUPPORTED;
-            return pinService.change(p1, p2, firstThree, middleThree,
-                    lastFour, length);
+            if (pinService == null)
+                return ISO7816.SW_FUNC_NOT_SUPPORTED;
+            return pinService.change(p1, p2, firstThree, middleThree, lastFour, length);
         } catch (RuntimeException e) {
             /* Do not claim success when AID30's authoritative PIN could not
              * be updated through the shareable interface. */
@@ -779,12 +754,11 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         return ISO7816.SW_FUNC_NOT_SUPPORTED;
     }
 
-    private void decodePinDigits(short firstThree, short middleThree,
-            short lastFour, short length) {
-        if (pinScratch == null) pinScratch = new byte[PIN_BRIDGE_LENGTH];
+    private void decodePinDigits(short firstThree, short middleThree, short lastFour, short length) {
+        if (pinScratch == null)
+            pinScratch = new byte[PIN_BRIDGE_LENGTH];
         short lastCount = length > (short)6 ? (short)(length - 6) : (short)0;
-        short middleCount = length > (short)3
-                ? (length > (short)6 ? (short)3 : (short)(length - 3)) : (short)0;
+        short middleCount = length > (short)3 ? (length > (short)6 ? (short)3 : (short)(length - 3)) : (short)0;
         short firstCount = length > (short)3 ? (short)3 : length;
         short i = (short)(firstCount + middleCount + lastCount);
         short value = lastFour;
@@ -806,15 +780,16 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     private short callSharedUnblock(byte p1, byte p2, short length) {
         ensurePinService();
-        if (pinService == null) return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
+        if (pinService == null)
+            return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
         return pinService.unblock(p1, p2, length);
     }
 
     public void process(APDU apdu) {
-        if (selectingApplet()) return;
+        if (selectingApplet())
+            return;
         byte[] buffer = apdu.getBuffer();
-        if (buffer[ISO7816.OFFSET_CLA] == (byte)0xF3
-                && buffer[ISO7816.OFFSET_INS] == INS_GET_DATA)
+        if (buffer[ISO7816.OFFSET_CLA] == (byte)0xF3 && buffer[ISO7816.OFFSET_INS] == INS_GET_DATA)
             ISOException.throwIt(ISO7816.SW_CLA_NOT_SUPPORTED);
         if (mrtdInstance) {
             processMrtdAid(apdu);
@@ -827,35 +802,32 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         byte ins = buffer[ISO7816.OFFSET_INS];
 
-        if (ins == (byte)0xA4) {
+        if (ins == (byte)0xA4)
             selectFile(apdu, buffer);
-        } else if (ins == (byte)0xB0) {
+        else if (ins == (byte)0xB0)
             readBinary(apdu, buffer);
-        } else if (ins == INS_VERIFY_PIN) {
+        else if (ins == INS_VERIFY_PIN)
             verifyPin(apdu, buffer);
-        } else if (ins == INS_EXTERNAL_AUTHENTICATE) {
+        else if (ins == INS_EXTERNAL_AUTHENTICATE)
             ISOException.throwIt(externalAuthenticateStatus());
-        } else if (ins == INS_CHANGE_REFERENCE_DATA || ins == INS_RESET_RETRY_COUNTER) {
+        else if (ins == INS_CHANGE_REFERENCE_DATA || ins == INS_RESET_RETRY_COUNTER)
             ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
-        } else if (ins == INS_MSE) {
+        else if (ins == INS_MSE)
             handleMse(apdu, buffer);
-        } else if (ins == INS_GENERAL_AUTHENTICATE) {
+        else if (ins == INS_GENERAL_AUTHENTICATE)
             handleGeneralAuthenticate(apdu, buffer);
-        } else if (ins == INS_SIGN) {
-            if (buffer[ISO7816.OFFSET_P1] != (byte)0x9E
-                    || buffer[ISO7816.OFFSET_P2] != (byte)0x9A) {
+        else if (ins == INS_SIGN) {
+            if (buffer[ISO7816.OFFSET_P1] != (byte)0x9E || buffer[ISO7816.OFFSET_P2] != (byte)0x9A)
                 ISOException.throwIt(ISO7816.SW_INCORRECT_P1P2);
-            }
             computeDigitalSignature(apdu, buffer);
-        } else if (ins == INS_GET_DATA) {
+        } else if (ins == INS_GET_DATA)
             getData(apdu, buffer);
-        } else if (ins == (byte)0xDA) {
+        else if (ins == (byte)0xDA)
             putData(apdu, buffer);
-        } else if (ins == (byte)0x84) {
+        else if (ins == (byte)0x84)
             getChallenge(apdu, buffer);
-        } else {
+        else
             ISOException.throwIt(ISO7816.SW_INS_NOT_SUPPORTED);
-        }
     }
 
     private void processMrtdAid(APDU apdu) {
@@ -892,9 +864,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             verifyPin(apdu, buffer);
             return;
         }
-        if (ins == INS_EXTERNAL_AUTHENTICATE) {
+        if (ins == INS_EXTERNAL_AUTHENTICATE)
             ISOException.throwIt(externalAuthenticateStatus());
-        }
         if (ins == INS_GET_DATA) {
             getData(apdu, buffer);
             return;
@@ -929,12 +900,12 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         short incomingLength = apdu.getIncomingLength();
         while (received < incomingLength) {
             short n = apdu.receiveBytes(cdataOffset);
-            if (n <= 0) ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
+            if (n <= 0)
+                ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
             received += n;
         }
-        if (!secureSession || paceStage != 4) {
+        if (!secureSession || paceStage != 4)
             ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
-        }
         incrementSsc();
 
         short p = cdataOffset;
@@ -952,15 +923,19 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             byte tag = buffer[p++];
             short lengthOffset = p;
             short length = readBerLength(buffer, p, end);
-            if (length < 0) ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
+            if (length < 0)
+                ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
             p = (short)(p + berLengthBytes(buffer[lengthOffset]));
-            if ((short)(p + length) > end) ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
+            if ((short)(p + length) > end)
+                ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
             if (tag == (byte)0x87) {
-                if (do87 >= 0) ISOException.throwIt(ISO7816.SW_WRONG_DATA);
+                if (do87 >= 0)
+                    ISOException.throwIt(ISO7816.SW_WRONG_DATA);
                 do87 = p;
                 do87Length = length;
             } else if (tag == (byte)0x97) {
-                if (do97 >= 0) ISOException.throwIt(ISO7816.SW_WRONG_DATA);
+                if (do97 >= 0)
+                    ISOException.throwIt(ISO7816.SW_WRONG_DATA);
                 do97 = p;
                 do97Length = length;
             } else if (tag == (byte)0x8E) {
@@ -974,9 +949,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             }
             p = (short)(p + length);
         }
-        if (do8e < 0 || do8eLength != 8 || dataTlvEnd < cdataOffset) {
+        if (do8e < 0 || do8eLength != 8 || dataTlvEnd < cdataOffset)
             ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
-        }
 
         short macLength = buildCommandMacInput(buffer, cdataOffset, dataTlvEnd);
         aesCmac256(smMacKey, work, (short)0, macLength, work, (short)1500);
@@ -987,35 +961,29 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
 
         if (do87 >= 0) {
-            if (do87Length < 17 || buffer[do87] != (byte)0x01
-                    || ((do87Length - 1) & 15) != 0) {
+            if (do87Length < 17 || buffer[do87] != (byte)0x01 || ((do87Length - 1) & 15) != 0)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-            }
             makeSmIv(work, (short)900);
             aesCbc.init(smSessionKey, Cipher.MODE_DECRYPT, work, (short)900, (short)16);
-            short plainLength = aesCbc.doFinal(buffer, (short)(do87 + 1),
-                    (short)(do87Length - 1), work, (short)500);
+            short plainLength = aesCbc.doFinal(buffer, (short)(do87 + 1), (short)(do87Length - 1), work, (short)500);
             short unpadded = removeIsoPadding(work, (short)500, plainLength);
-            if (unpadded < 0) ISOException.throwIt(ISO7816.SW_WRONG_DATA);
+            if (unpadded < 0)
+                ISOException.throwIt(ISO7816.SW_WRONG_DATA);
             commandDataLength = unpadded;
             Util.arrayCopyNonAtomic(work, (short)500, work, (short)300, commandDataLength);
-        } else if (do97 >= 0 && do97Length != 1 && do97Length != 2) {
+        } else if (do97 >= 0 && do97Length != 1 && do97Length != 2)
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-        }
 
         short responseLength = 0;
         byte ins = buffer[ISO7816.OFFSET_INS];
         byte logicalCla = (byte)(buffer[ISO7816.OFFSET_CLA] & (byte)0xF3);
         short status;
-        if (logicalCla == (byte)0xF3 && ins == INS_GET_DATA) {
+        if (logicalCla == (byte)0xF3 && ins == INS_GET_DATA)
             status = ISO7816.SW_CLA_NOT_SUPPORTED;
-        } else {
-            status = secureDispatch(ins, buffer[ISO7816.OFFSET_P1],
-                    buffer[ISO7816.OFFSET_P2], work, (short)300,
-                    commandDataLength, work, (short)800,
-                    SM_MAX_RESPONSE_DATA, do97, do97Length, buffer);
-        }
-        if (status == ISO7816.SW_NO_ERROR) responseLength = lastResponseLength;
+        else
+            status = secureDispatch(ins, buffer[ISO7816.OFFSET_P1], buffer[ISO7816.OFFSET_P2], work, (short)300, commandDataLength, work, (short)800, SM_MAX_RESPONSE_DATA, do97, do97Length, buffer);
+        if (status == ISO7816.SW_NO_ERROR)
+            responseLength = lastResponseLength;
         wrapAndSendSecure(apdu, work, (short)800, responseLength, status);
         Util.arrayFillNonAtomic(work, (short)0, (short)work.length, (byte)0);
     }
@@ -1036,11 +1004,11 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (length < 8 || signature[p++] != (byte)0x30 || p >= end)
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
         byte lengthTag = signature[p++];
-        if (lengthTag >= 0) {
+        if (lengthTag >= 0)
             sequenceLength = (short)(lengthTag & 0x7F);
-        } else if (lengthTag == (byte)0x81 && p < end) {
+        else if (lengthTag == (byte)0x81 && p < end)
             sequenceLength = (short)(signature[p++] & 0xFF);
-        } else {
+        else {
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
             return (short)0;
         }
@@ -1054,8 +1022,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             rOffset++;
             rLength--;
         }
-        if (rLength < 1 || rLength > 48 || (short)(p + 2) > sequenceEnd
-                || signature[p++] != (byte)0x02)
+        if (rLength < 1 || rLength > 48 || (short)(p + 2) > sequenceEnd || signature[p++] != (byte)0x02)
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
         sLength = (short)(signature[p++] & 0xFF);
         sOffset = p;
@@ -1068,10 +1035,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
 
         Util.arrayFillNonAtomic(work, (short)1400, (short)96, (byte)0);
-        Util.arrayCopyNonAtomic(signature, rOffset, work,
-                (short)(1448 - rLength), rLength);
-        Util.arrayCopyNonAtomic(signature, sOffset, work,
-                (short)(1496 - sLength), sLength);
+        Util.arrayCopyNonAtomic(signature, rOffset, work, (short)(1448 - rLength), rLength);
+        Util.arrayCopyNonAtomic(signature, sOffset, work, (short)(1496 - sLength), sLength);
         Util.arrayCopyNonAtomic(work, (short)1400, signature, offset, (short)96);
         return (short)96;
     }
@@ -1081,31 +1046,35 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             short responseOffset, short maxResponse, short do97, short do97Length,
             byte[] apduBuffer) {
         lastResponseLength = 0;
-        if (ins == (byte)0xA4) {
-            return secureSelect(p1, p2, command, commandOffset, commandLength,
-                    response, responseOffset);
-        }
+        if (ins == (byte)0xA4)
+            return secureSelect(p1, p2, command, commandOffset, commandLength, response, responseOffset);
         if (ins == (byte)0xB0) {
             if (selected == EF_CCCC && !isContactInterface())
                 return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
             if ((p1 & (byte)0x80) != 0) {
-                if ((p1 & (byte)0x1F) != (byte)0x1C) return ISO7816.SW_FILE_NOT_FOUND;
+                if ((p1 & (byte)0x1F) != (byte)0x1C)
+                    return ISO7816.SW_FILE_NOT_FOUND;
                 selected = EF_CARDACCESS;
                 selectedFileSize = (short)EF_CARDACCESS.length;
             }
-            if (selected == null) return ISO7816.SW_COMMAND_NOT_ALLOWED;
-            short offset = (p1 & (byte)0x80) != 0 ? (short)(p2 & 0xFF)
-                    : (short)(((p1 & 0x7F) << 8) | (p2 & 0xFF));
-            if (offset >= selectedFileSize) return ISO7816.SW_WRONG_P1P2;
+            if (selected == null)
+                return ISO7816.SW_COMMAND_NOT_ALLOWED;
+            short offset = (p1 & (byte)0x80) != 0 ? (short)(p2 & 0xFF) : (short)(((p1 & 0x7F) << 8) | (p2 & 0xFF));
+            if (offset >= selectedFileSize)
+                return ISO7816.SW_WRONG_P1P2;
             short le = 256;
             if (do97 >= 0) {
                 le = (short)(apduBuffer[do97] & 0xFF);
-                if (do97Length == 2) le = (short)((le << 8) | (apduBuffer[(short)(do97 + 1)] & 0xFF));
-                if (le == 0) le = 256;
+                if (do97Length == 2)
+                    le = (short)((le << 8) | (apduBuffer[(short)(do97 + 1)] & 0xFF));
+                if (le == 0)
+                    le = 256;
             }
             short amount = (short)(selectedFileSize - offset);
-            if (amount > le) amount = le;
-            if (amount > maxResponse) amount = maxResponse;
+            if (amount > le)
+                amount = le;
+            if (amount > maxResponse)
+                amount = maxResponse;
             Util.arrayFillNonAtomic(response, responseOffset, amount, (byte)0);
             if (offset < selected.length) {
                 short available = (short)(selected.length - offset);
@@ -1123,30 +1092,32 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         if (ins == INS_EXTERNAL_AUTHENTICATE)
             return externalAuthenticateStatus();
-        if (ins == INS_EXTERNAL_AUTHENTICATE) return (short)0x6983;
+        if (ins == INS_EXTERNAL_AUTHENTICATE)
+            return (short)0x6983;
         if (ins == (byte)0x84) {
-            if (p1 != 0 || p2 != 0) return ISO7816.SW_INCORRECT_P1P2;
+            if (p1 != 0 || p2 != 0)
+                return ISO7816.SW_INCORRECT_P1P2;
             short requested = 0;
             if (do97 >= 0) {
                 requested = (short)(apduBuffer[do97] & 0xFF);
                 if (do97Length == 2)
-                    requested = (short)((requested << 8)
-                            | (apduBuffer[(short)(do97 + 1)] & 0xFF));
+                    requested = (short)((requested << 8) | (apduBuffer[(short)(do97 + 1)] & 0xFF));
             }
             /* ISO 7816 encodes Le=00 as 256 bytes. */
-            if (requested == 0) requested = (short)256;
-            if (requested > maxResponse) return ISO7816.SW_WRONG_LENGTH;
-            if (random == null) random = RandomData.getInstance(RandomData.ALG_SECURE_RANDOM);
+            if (requested == 0)
+                requested = (short)256;
+            if (requested > maxResponse)
+                return ISO7816.SW_WRONG_LENGTH;
+            if (random == null)
+                random = RandomData.getInstance(RandomData.ALG_SECURE_RANDOM);
             random.generateData(response, responseOffset, requested);
             lastResponseLength = requested;
             return ISO7816.SW_NO_ERROR;
         }
-        if (ins == INS_CHANGE_REFERENCE_DATA) {
+        if (ins == INS_CHANGE_REFERENCE_DATA)
             return changePin(p1, p2, command, commandOffset, commandLength);
-        }
-        if (ins == INS_RESET_RETRY_COUNTER) {
+        if (ins == INS_RESET_RETRY_COUNTER)
             return unblockPin(p1, p2, commandLength);
-        }
         if (ins == INS_MSE && p1 == (byte)0x81 && p2 == (byte)0xB6) {
             short alg = findTlv(command, commandOffset, commandLength, (byte)0x91);
             if (alg < 0 || command[(short)(alg + 1)] != (byte)2
@@ -1157,44 +1128,45 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             signKeyReference = command[(short)(alg + 3)];
             if (pinlessView() && signKeyReference != (byte)0xA1)
                 return ISO7816.SW_WRONG_DATA;
-            if (signAlgorithm != (byte)0x11 && signAlgorithm != (byte)0x21
-                    && signAlgorithm != (byte)0x22) return ISO7816.SW_WRONG_DATA;
+            if (signAlgorithm != (byte)0x11 && signAlgorithm != (byte)0x21 && signAlgorithm != (byte)0x22)
+                return ISO7816.SW_WRONG_DATA;
             return ISO7816.SW_NO_ERROR;
         }
         if (ins == INS_SIGN && p1 == (byte)0x9E && p2 == (byte)0x9A) {
-            if (!signingPinValidated()) return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
-            if (commandLength < 1 || commandLength > 128) return ISO7816.SW_WRONG_LENGTH;
-            try { initSigningCrypto(); } catch (CryptoException e) {
+            if (!signingPinValidated())
+                return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
+            if (commandLength < 1 || commandLength > 128)
+                return ISO7816.SW_WRONG_LENGTH;
+            try {
+                initSigningCrypto();
+            } catch (CryptoException e) {
                 return ISO7816.SW_FUNC_NOT_SUPPORTED;
             }
             try {
                 if (signAlgorithm == (byte)0x11) {
-                    if (commandLength != (short)20) return ISO7816.SW_WRONG_LENGTH;
+                    if (commandLength != (short)20)
+                        return ISO7816.SW_WRONG_LENGTH;
                     signer = precomputedSigner();
                     signer.init(selectedSigningKey(), Signature.MODE_SIGN);
-                    lastResponseLength = signer.signPreComputedHash(command,
-                            commandOffset, commandLength, response, responseOffset);
+                    lastResponseLength = signer.signPreComputedHash(command, commandOffset, commandLength, response, responseOffset);
                 } else if (signAlgorithm == (byte)0x21) {
-                    if (commandLength != (short)32) return ISO7816.SW_WRONG_LENGTH;
+                    if (commandLength != (short)32)
+                        return ISO7816.SW_WRONG_LENGTH;
                     signer = precomputedSigner();
                     signer.init(selectedSigningKey(), Signature.MODE_SIGN);
-                    lastResponseLength = signer.signPreComputedHash(command,
-                            commandOffset, commandLength, response, responseOffset);
+                    lastResponseLength = signer.signPreComputedHash(command, commandOffset, commandLength, response, responseOffset);
                 } else {
                     if (commandLength != (short)48)
                         return (short)0x6984;
-                    short digestLength = copyRawEcdsaDigest(command, commandOffset,
-                            commandLength);
+                    short digestLength = copyRawEcdsaDigest(command, commandOffset, commandLength);
                     signer = precomputedSigner();
                     signer.init(selectedSigningKey(), Signature.MODE_SIGN);
-                    lastResponseLength = signer.signPreComputedHash(work, (short)1600,
-                            digestLength, response, responseOffset);
+                    lastResponseLength = signer.signPreComputedHash(work, (short)1600, digestLength, response, responseOffset);
                 }
             } catch (CryptoException e) {
                 return ISO7816.SW_FUNC_NOT_SUPPORTED;
             }
-            lastResponseLength = normalizeEcdsaSignature(response, responseOffset,
-                    lastResponseLength);
+            lastResponseLength = normalizeEcdsaSignature(response, responseOffset, lastResponseLength);
             consumeSignaturePin();
             return ISO7816.SW_NO_ERROR;
         }
@@ -1209,8 +1181,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             return ISO7816.SW_NO_ERROR;
         }
         if (ins == (byte)0xDA && p1 == (byte)0x01 && p2 == (byte)0x19) {
-            if (commandLength != (short)2
-                    || command[commandOffset] != (byte)0x00)
+            if (commandLength != (short)2 || command[commandOffset] != (byte)0x00)
                 return ISO7816.SW_WRONG_DATA;
             return ISO7816.SW_NO_ERROR;
         }
@@ -1230,17 +1201,18 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         return ISO7816.SW_INS_NOT_SUPPORTED;
     }
 
-    private short secureSelect(byte p1, byte p2, byte[] command, short offset, short length,
-            byte[] response, short responseOffset) {
+    private short secureSelect(byte p1, byte p2, byte[] command, short offset, short length, byte[] response, short responseOffset) {
         if (p1 == (byte)0x0A)
             return checkPinReferenceSelection(p2, command, offset, length, true);
         /* OpenSC carries the application AID in key paths (AID :: 0021/0022).
          * Under secure messaging this arrives as SELECT by DF name with the
          * trailing EF identifier. Validate the AID and select that virtual EF. */
         if (p1 == (byte)0x04) {
-            if (p2 != (byte)0x00 && p2 != (byte)0x0C) return ISO7816.SW_FILE_NOT_FOUND;
+            if (p2 != (byte)0x00 && p2 != (byte)0x0C)
+                return ISO7816.SW_FILE_NOT_FOUND;
             short aidLength = selectApplicationAid(command, offset, length);
-            if (aidLength == (short)0) return ISO7816.SW_FILE_NOT_FOUND;
+            if (aidLength == (short)0)
+                return ISO7816.SW_FILE_NOT_FOUND;
             if (length == aidLength) {
                 /* The eOI OpenSC driver reselects the application by name
                  * before using a virtual key reference. */
@@ -1259,26 +1231,24 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             if (length != 2 || (p2 != (byte)0x00 && p2 != (byte)0x0C))
                 return ISO7816.SW_WRONG_LENGTH;
         } else if (p1 == (byte)0x08 || p1 == (byte)0x09) {
-            if (length < 2 || (length & 1) != 0
-                    || (p2 != (byte)0x00 && p2 != (byte)0x0C)) return ISO7816.SW_WRONG_LENGTH;
-        } else return ISO7816.SW_FILE_NOT_FOUND;
-        short fidOffset = (short)(offset + length - 2);
-        short fid = (short)(((command[fidOffset] & 0xFF) << 8)
-                | (command[(short)(fidOffset + 1)] & 0xFF));
-        if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00
-                && (fid == FID_ODF || fid == FID_TOKEN_INFO))
+            if (length < 2 || (length & 1) != 0 || (p2 != (byte)0x00 && p2 != (byte)0x0C))
+                return ISO7816.SW_WRONG_LENGTH;
+        } else
             return ISO7816.SW_FILE_NOT_FOUND;
-        if (fid == FID_MF || fid == FID_PKCS15_DF) selected = null;
+        short fidOffset = (short)(offset + length - 2);
+        short fid = (short)(((command[fidOffset] & 0xFF) << 8) | (command[(short)(fidOffset + 1)] & 0xFF));
+        if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00 && (fid == FID_ODF || fid == FID_TOKEN_INFO))
+            return ISO7816.SW_FILE_NOT_FOUND;
+        if (fid == FID_MF || fid == FID_PKCS15_DF)
+            selected = null;
         else {
             selected = pkcs15File(fid);
-            if (selected == null) return ISO7816.SW_FILE_NOT_FOUND;
+            if (selected == null)
+                return ISO7816.SW_FILE_NOT_FOUND;
         }
-        selectedFileSize = logicalFileSize(fid,
-                selected == null ? (short)0 : (short)selected.length);
-        if (p2 == (byte)0x00) {
-            lastResponseLength = writeFcp(response, responseOffset, fid,
-                    selectedFileSize, true, p1);
-        }
+        selectedFileSize = logicalFileSize(fid, selected == null ? (short)0 : (short)selected.length);
+        if (p2 == (byte)0x00)
+            lastResponseLength = writeFcp(response, responseOffset, fid, selectedFileSize, true, p1);
         return ISO7816.SW_NO_ERROR;
     }
 
@@ -1287,52 +1257,77 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private byte[] pkcs15File(short fid) {
-        if (fid == FID_ODF) return pinlessView() ? P15DataPinless.ODF : P15Data.ODF;
-        if (fid == FID_SECRET_KEYS) return pinlessView() ? P15DataPinlessFiles.SECRET_KEYS : P15DataFiles.SECRET_KEYS;
-        if (fid == FID_PUBLIC_KEYS) return pinlessView() ? P15DataPinlessFiles.PUBLIC_KEYS : P15DataFiles.PUBLIC_KEYS;
-        if (fid == FID_TOKEN_INFO) return pinlessView() ? P15DataPinless.TOKEN_INFO : P15Data.TOKEN_INFO;
-        if (fid == FID_AODF) return pinlessView() ? P15DataPinlessFiles.AODF : P15DataFiles.AODF;
-        if (fid == FID_PRKDF) return pinlessView() ? P15DataPinlessFiles.PRKDF : P15DataFiles.PRKDF;
-        if (fid == FID_CDF) return pinlessView() ? P15DataPinlessFiles.CDF : P15DataFiles.CDF;
-        if (fid == FID_TRUSTED_CDF) return pinlessView() ? P15DataPinless.TRUSTED_CDF : P15Data.TRUSTED_CDF;
-        if (fid == FID_DODF) return pinlessView() ? P15DataPinlessFiles.DODF : P15DataFiles.DODF;
-        if (fid == FID_KEY_AUTH || (!pinlessView() && fid == FID_KEY_SIGN)
-                || fid == FID_PIN_NORM || fid == FID_PIN_PUK
-                || (!pinlessView() && fid == FID_PIN_SIG) || fid == FID_SIGNING_KEY)
+        if (fid == FID_ODF)
+            return pinlessView() ? P15DataPinless.ODF : P15Data.ODF;
+        if (fid == FID_SECRET_KEYS)
+            return pinlessView() ? P15DataPinlessFiles.SECRET_KEYS : P15DataFiles.SECRET_KEYS;
+        if (fid == FID_PUBLIC_KEYS)
+            return pinlessView() ? P15DataPinlessFiles.PUBLIC_KEYS : P15DataFiles.PUBLIC_KEYS;
+        if (fid == FID_TOKEN_INFO)
+            return pinlessView() ? P15DataPinless.TOKEN_INFO : P15Data.TOKEN_INFO;
+        if (fid == FID_AODF)
+            return pinlessView() ? P15DataPinlessFiles.AODF : P15DataFiles.AODF;
+        if (fid == FID_PRKDF)
+            return pinlessView() ? P15DataPinlessFiles.PRKDF : P15DataFiles.PRKDF;
+        if (fid == FID_CDF)
+            return pinlessView() ? P15DataPinlessFiles.CDF : P15DataFiles.CDF;
+        if (fid == FID_TRUSTED_CDF)
+            return pinlessView() ? P15DataPinless.TRUSTED_CDF : P15Data.TRUSTED_CDF;
+        if (fid == FID_DODF)
+            return pinlessView() ? P15DataPinlessFiles.DODF : P15DataFiles.DODF;
+        if (fid == FID_KEY_AUTH || (!pinlessView() && fid == FID_KEY_SIGN) || fid == FID_PIN_NORM || fid == FID_PIN_PUK || (!pinlessView() && fid == FID_PIN_SIG) || fid == FID_SIGNING_KEY)
             return EMPTY_FILE;
         if (pinlessView()) {
-            if (fid == FID_CERT_AUTH) return P15DataPinless.CERT_SIGN_AUTH;
-            if (fid == FID_CERT_SIGN) return P15DataPinless.CERT_SIGN;
-            if (fid == FID_CERT_CA1) return P15DataPinless.CERT_CA1;
-            if (fid == FID_DATA_0) return P15DataPinless.DATA_0;
-            if (fid == FID_DATA_1) return P15DataPinless.DATA_1;
+            if (fid == FID_CERT_AUTH)
+                return P15DataPinless.CERT_SIGN_AUTH;
+            if (fid == FID_CERT_SIGN)
+                return P15DataPinless.CERT_SIGN;
+            if (fid == FID_CERT_CA1)
+                return P15DataPinless.CERT_CA1;
+            if (fid == FID_DATA_0)
+                return P15DataPinless.DATA_0;
+            if (fid == FID_DATA_1)
+                return P15DataPinless.DATA_1;
         } else {
-            if (fid == FID_CERT_AUTH) return P15Data.CERT_SIGN_AUTH;
-            if (fid == FID_CERT_SIGN) return P15Data.CERT_SIGN;
-            if (fid == FID_CERT_CA1) return P15Data.CERT_CA1;
-            if (fid == FID_CERT_CA2) return P15Data.CERT_CA2;
-            if (fid == FID_CERT_CA3) return P15Data.CERT_CA3;
-            if (fid == FID_CERT_ROOT) return P15Data.CERT_ROOT;
-            if (fid == FID_DATA_0) return P15Data.DATA_0;
-            if (fid == FID_DATA_1) return P15Data.DATA_1;
+            if (fid == FID_CERT_AUTH)
+                return P15Data.CERT_SIGN_AUTH;
+            if (fid == FID_CERT_SIGN)
+                return P15Data.CERT_SIGN;
+            if (fid == FID_CERT_CA1)
+                return P15Data.CERT_CA1;
+            if (fid == FID_CERT_CA2)
+                return P15Data.CERT_CA2;
+            if (fid == FID_CERT_CA3)
+                return P15Data.CERT_CA3;
+            if (fid == FID_CERT_ROOT)
+                return P15Data.CERT_ROOT;
+            if (fid == FID_DATA_0)
+                return P15Data.DATA_0;
+            if (fid == FID_DATA_1)
+                return P15Data.DATA_1;
         }
-        if (fid == FID_DIR) return CardData.DIR;
-        if (fid == FID_ENCRYPTED_CAN) return CardData.ENCRYPTED_CAN;
-        if (fid == FID_CARDACCESS) return EF_CARDACCESS;
-        if (fid == FID_C011) return EF_C011;
-        if (fid == FID_CCCC) return EF_CCCC;
-        if (fid == FID_00A1) return pinlessView() ? EF_00A1_PINLESS : EF_00A1;
-        if (fid == FID_00A2) return EF_00A2;
+        if (fid == FID_DIR)
+            return CardData.DIR;
+        if (fid == FID_ENCRYPTED_CAN)
+            return CardData.ENCRYPTED_CAN;
+        if (fid == FID_CARDACCESS)
+            return EF_CARDACCESS;
+        if (fid == FID_C011)
+            return EF_C011;
+        if (fid == FID_CCCC)
+            return EF_CCCC;
+        if (fid == FID_00A1)
+            return pinlessView() ? EF_00A1_PINLESS : EF_00A1;
+        if (fid == FID_00A2)
+            return EF_00A2;
         return null;
     }
 
     private boolean isContactInterface() {
-        return (APDU.getProtocol() & APDU.PROTOCOL_MEDIA_MASK)
-                == APDU.PROTOCOL_MEDIA_DEFAULT;
+        return (APDU.getProtocol() & APDU.PROTOCOL_MEDIA_MASK) == APDU.PROTOCOL_MEDIA_DEFAULT;
     }
 
-    private short writeFcp(byte[] target, short offset, short fid, short fileSize,
-            boolean secureMessaging, byte selectP1) {
+    private short writeFcp(byte[] target, short offset, short fid, short fileSize, boolean secureMessaging, byte selectP1) {
         short p = offset;
         short fcpFid = selectP1 == (byte)0x08 ? (short)0x0000 : fid;
         if (fid == FID_MF) {
@@ -1384,9 +1379,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             target[p++] = (byte)0x00;
             target[p++] = (byte)0xFF;
         } else {
-            boolean hasLifecycleAttribute = secureMessaging && !pinlessView()
-                    && (fid == FID_ENCRYPTED_CAN || fid == FID_CERT_SIGN
-                        || fid == FID_CERT_AUTH);
+            boolean hasLifecycleAttribute = secureMessaging && !pinlessView() && (fid == FID_ENCRYPTED_CAN || fid == FID_CERT_SIGN || fid == FID_CERT_AUTH);
             target[p++] = hasLifecycleAttribute ? (byte)0x10 : (byte)0x00;
             target[p++] = (byte)0xFF;
             target[p++] = (byte)0xFF;
@@ -1410,36 +1403,39 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         work[20] = (byte)0x80;
         Util.arrayFillNonAtomic(work, (short)21, (short)11, (byte)0);
         short tlvLength = (short)(dataEnd - cdataOffset);
-        if (tlvLength > 0) Util.arrayCopyNonAtomic(apdu, cdataOffset,
-                work, (short)32, tlvLength);
+        if (tlvLength > 0)
+            Util.arrayCopyNonAtomic(apdu, cdataOffset, work, (short)32, tlvLength);
         short total = (short)(32 + tlvLength);
         /* With no DO87/DO97, the four-byte command header is already padded
          * to a full block. OpenSC computes CMAC over SSC || padded-header
          * directly; adding another ISO 7816 padding block breaks empty
          * RESET RETRY COUNTER commands. */
-        if (tlvLength == 0) return total;
+        if (tlvLength == 0)
+            return total;
         return addIsoPadding(work, (short)0, total);
     }
 
     private short addIsoPadding(byte[] b, short offset, short length) {
         short padded = (short)(((length / 16) + 1) * 16);
         b[(short)(offset + length)] = (byte)0x80;
-        Util.arrayFillNonAtomic(b, (short)(offset + length + 1),
-                (short)(padded - length - 1), (byte)0);
+        Util.arrayFillNonAtomic(b, (short)(offset + length + 1), (short)(padded - length - 1), (byte)0);
         return padded;
     }
 
     private short removeIsoPadding(byte[] b, short offset, short length) {
         short p = (short)(offset + length);
-        while (p > offset && b[(short)(p - 1)] == 0) p--;
-        if (p <= offset || b[(short)(p - 1)] != (byte)0x80) return (short)-1;
+        while (p > offset && b[(short)(p - 1)] == 0)
+            p--;
+        if (p <= offset || b[(short)(p - 1)] != (byte)0x80)
+            return (short)-1;
         return (short)(p - offset - 1);
     }
 
     private void incrementSsc() {
         for (short i = 15; i >= 0; i--) {
             ssc[i]++;
-            if (ssc[i] != 0) break;
+            if (ssc[i] != 0)
+                break;
         }
     }
 
@@ -1449,14 +1445,15 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private short readBerLength(byte[] b, short offset, short end) {
-        if (offset >= end) return (short)-1;
+        if (offset >= end)
+            return (short)-1;
         short first = (short)(b[offset] & 0xFF);
-        if (first < 0x80) return first;
+        if (first < 0x80)
+            return first;
         if (first == 0x81 && (short)(offset + 1) < end)
             return (short)(b[(short)(offset + 1)] & 0xFF);
         if (first == 0x82 && (short)(offset + 2) < end)
-            return (short)(((b[(short)(offset + 1)] & 0xFF) << 8)
-                    | (b[(short)(offset + 2)] & 0xFF));
+            return (short)(((b[(short)(offset + 1)] & 0xFF) << 8) | (b[(short)(offset + 2)] & 0xFF));
         return (short)-1;
     }
 
@@ -1465,8 +1462,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         return v < 0x80 ? (short)1 : (v == 0x81 ? (short)2 : (short)3);
     }
 
-    private void wrapAndSendSecure(APDU apdu, byte[] response, short offset,
-            short length, short status) {
+    private void wrapAndSendSecure(APDU apdu, byte[] response, short offset, short length, short status) {
         incrementSsc();
         short p = 0;
         if (length > 0) {
@@ -1477,8 +1473,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             short padded = addIsoPadding(work, (short)300, length);
             makeSmIv(work, (short)1500);
             aesCbc.init(smSessionKey, Cipher.MODE_ENCRYPT, work, (short)1500, (short)16);
-            short encryptedLength = aesCbc.doFinal(work, (short)300, padded,
-                    work, (short)1200);
+            short encryptedLength = aesCbc.doFinal(work, (short)300, padded, work, (short)1200);
             work[p++] = (byte)0x87;
             p = writeBerLength(work, p, (short)(encryptedLength + 1));
             work[p++] = (byte)0x01;
@@ -1495,11 +1490,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         short macInputOffset = (short)1600;
         short macInputLength = (short)(16 + p);
         Util.arrayCopyNonAtomic(ssc, (short)0, work, macInputOffset, (short)16);
-        Util.arrayCopyNonAtomic(work, (short)0, work,
-                (short)(macInputOffset + 16), p);
+        Util.arrayCopyNonAtomic(work, (short)0, work, (short)(macInputOffset + 16), p);
         macInputLength = addIsoPadding(work, macInputOffset, macInputLength);
-        aesCmac256(smMacKey, work, macInputOffset, macInputLength,
-                work, (short)1500);
+        aesCmac256(smMacKey, work, macInputOffset, macInputLength, work, (short)1500);
         work[p++] = (byte)0x8E;
         work[p++] = (byte)0x08;
         Util.arrayCopyNonAtomic(work, (short)1500, work, p, (short)8);
@@ -1527,8 +1520,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     // GET DATA 01 16 returns the four-byte eOI application version.
     private void getData(APDU apdu, byte[] buffer) {
-        if (buffer[ISO7816.OFFSET_P1] == (byte)0x01
-                && buffer[ISO7816.OFFSET_P2] == (byte)0x18) {
+        if (buffer[ISO7816.OFFSET_P1] == (byte)0x01 && buffer[ISO7816.OFFSET_P2] == (byte)0x18) {
             work[0] = (byte)0x00;
             work[1] = (byte)0x03;
             work[2] = (byte)0x6F;
@@ -1538,12 +1530,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             apdu.sendBytesLong(work, (short)0, (short)4);
             return;
         }
-        if (buffer[ISO7816.OFFSET_P1] == (byte)0x01
-                && buffer[ISO7816.OFFSET_P2] == (byte)0x14) {
+        if (buffer[ISO7816.OFFSET_P1] == (byte)0x01 && buffer[ISO7816.OFFSET_P2] == (byte)0x14)
             ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
-        }
-        if (buffer[ISO7816.OFFSET_P1] == (byte)0x01
-                && buffer[ISO7816.OFFSET_P2] == (byte)0x1C) {
+        if (buffer[ISO7816.OFFSET_P1] == (byte)0x01 && buffer[ISO7816.OFFSET_P2] == (byte)0x1C) {
             writeAvailablePersistentMemory(work, (short)0);
             apdu.setOutgoing();
             apdu.setOutgoingLength((short)4);
@@ -1552,14 +1541,10 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         // The real card protects this data object. Preserve its status word
         // rather than reporting incorrect P1/P2 for GET DATA DF30.
-        if (buffer[ISO7816.OFFSET_P1] == (byte)0xDF
-                && buffer[ISO7816.OFFSET_P2] == (byte)0x30) {
+        if (buffer[ISO7816.OFFSET_P1] == (byte)0xDF && buffer[ISO7816.OFFSET_P2] == (byte)0x30)
             ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
-        }
-        if (buffer[ISO7816.OFFSET_P1] != (byte)0x01
-                || buffer[ISO7816.OFFSET_P2] != (byte)0x16) {
+        if (buffer[ISO7816.OFFSET_P1] != (byte)0x01 || buffer[ISO7816.OFFSET_P2] != (byte)0x16)
             ISOException.throwIt(ISO7816.SW_INCORRECT_P1P2);
-        }
         work[0] = (byte)0x03;
         work[1] = (byte)0x02;
         work[2] = (byte)0x00;
@@ -1570,8 +1555,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private void writeAvailablePersistentMemory(byte[] target, short offset) {
-        JCSystem.getAvailableMemory(AVAILABLE_MEMORY, (short)0,
-                JCSystem.MEMORY_TYPE_PERSISTENT);
+        JCSystem.getAvailableMemory(AVAILABLE_MEMORY, (short)0, JCSystem.MEMORY_TYPE_PERSISTENT);
         short high = AVAILABLE_MEMORY[0];
         short low = AVAILABLE_MEMORY[1];
         target[offset] = (byte)(high >> 8);
@@ -1582,20 +1566,16 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     /* Handles supported PUT DATA objects and the legacy E000 read control. */
     private void putData(APDU apdu, byte[] buffer) {
-        if (buffer[ISO7816.OFFSET_CLA] == (byte)0x00
-                && buffer[ISO7816.OFFSET_P1] == (byte)0x01
-                && buffer[ISO7816.OFFSET_P2] == (byte)0x19) {
+        if (buffer[ISO7816.OFFSET_CLA] == (byte)0x00 && buffer[ISO7816.OFFSET_P1] == (byte)0x01 && buffer[ISO7816.OFFSET_P2] == (byte)0x19) {
             short count = apdu.setIncomingAndReceive();
             short cdataOffset = apdu.getOffsetCdata();
-            if (apdu.getIncomingLength() != (short)2 || count != (short)2
-                    || buffer[cdataOffset] != (byte)0x00)
+            if (apdu.getIncomingLength() != (short)2 || count != (short)2 || buffer[cdataOffset] != (byte)0x00)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
             return;
         }
         if (buffer[ISO7816.OFFSET_CLA] != (byte)0x80)
             ISOException.throwIt(ISO7816.SW_CLA_NOT_SUPPORTED);
-        if (buffer[ISO7816.OFFSET_P1] != (byte)0x00
-                || buffer[ISO7816.OFFSET_P2] != (byte)0x01)
+        if (buffer[ISO7816.OFFSET_P1] != (byte)0x00 || buffer[ISO7816.OFFSET_P2] != (byte)0x01)
             ISOException.throwIt(ISO7816.SW_INCORRECT_P1P2);
         short count = apdu.setIncomingAndReceive();
         if (apdu.getIncomingLength() != (short)1 || count != (short)1)
@@ -1611,8 +1591,10 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             ISOException.throwIt(ISO7816.SW_INCORRECT_P1P2);
         short requested = apdu.setOutgoing();
         /* In a short Case 2 APDU Le=00 denotes 256 bytes. */
-        if (requested == 0) requested = (short)256;
-        if (random == null) random = RandomData.getInstance(RandomData.ALG_SECURE_RANDOM);
+        if (requested == 0)
+            requested = (short)256;
+        if (random == null)
+            random = RandomData.getInstance(RandomData.ALG_SECURE_RANDOM);
         random.generateData(work, (short)0, requested);
         apdu.setOutgoingLength(requested);
         apdu.sendBytesLong(work, (short)0, requested);
@@ -1625,32 +1607,31 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         short count = apdu.setIncomingAndReceive();
         if (buffer[ISO7816.OFFSET_P1] == (byte)0x00 && count == (short)0)
             ISOException.throwIt(pinRetryStatus(reference));
-        ISOException.throwIt(verifyPinValue(reference, buffer,
-                apdu.getOffsetCdata(), count));
+        ISOException.throwIt(verifyPinValue(reference, buffer, apdu.getOffsetCdata(), count));
     }
 
     private short pinRetryStatus(byte reference) {
         if (pinlessView() && reference != (byte)0x05 && reference != (byte)0x06)
             return ISO7816.SW_INCORRECT_P1P2;
-        if (reference != (byte)0x02 && reference != (byte)0x05
-                && reference != (byte)0x06)
+        if (reference != (byte)0x02 && reference != (byte)0x05 && reference != (byte)0x06)
             return ISO7816.SW_INCORRECT_P1P2;
         if (pinlessInstance || mrtdInstance) {
             try {
                 pinService = null;
                 ensurePinService();
-                if (pinService != null) return pinService.retryStatus(reference);
+                if (pinService != null)
+                    return pinService.retryStatus(reference);
             } catch (RuntimeException e) {
                 /* Fall back to the local PIN copy on runtimes without sharing. */
             }
-            OwnerPIN local = reference == (byte)0x02 ? signaturePin
-                    : (reference == (byte)0x06 ? puk : pin);
-            if (local == null) return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
+            OwnerPIN local = reference == (byte)0x02 ? signaturePin : (reference == (byte)0x06 ? puk : pin);
+            if (local == null)
+                return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
             return (short)(0x63C0 | local.getTriesRemaining());
         }
-        OwnerPIN target = reference == (byte)0x02 ? signaturePin
-                : (reference == (byte)0x06 ? puk : pin);
-        if (target == null) return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
+        OwnerPIN target = reference == (byte)0x02 ? signaturePin : (reference == (byte)0x06 ? puk : pin);
+        if (target == null)
+            return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
         return (short)(0x63C0 | target.getTriesRemaining());
     }
 
@@ -1659,8 +1640,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             return ISO7816.SW_INCORRECT_P1P2;
         if (pinlessInstance) {
             /* AID30 owns the PINs; reference 02 arrives only in the AID30 view. */
-            if (reference != (byte)0x02 && reference != (byte)0x05
-                    && reference != (byte)0x06)
+            if (reference != (byte)0x02 && reference != (byte)0x05 && reference != (byte)0x06)
                 return ISO7816.SW_INCORRECT_P1P2;
             short result = callSharedVerify(reference, data, offset, length);
             setPinAuthenticated(reference, result == ISO7816.SW_NO_ERROR);
@@ -1679,13 +1659,12 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private short verifyOwnedPin(byte reference, byte[] data, short offset, short length) {
-        if (reference != (byte)0x02 && reference != (byte)0x05
-                && reference != (byte)0x06)
+        if (reference != (byte)0x02 && reference != (byte)0x05 && reference != (byte)0x06)
             return ISO7816.SW_INCORRECT_P1P2;
         short expected = reference == (byte)0x06 ? PUK_LENGTH : PIN_LENGTH;
-        if (length != expected) return ISO7816.SW_WRONG_LENGTH;
-        OwnerPIN target = reference == (byte)0x02 ? signaturePin
-                : (reference == (byte)0x06 ? puk : pin);
+        if (length != expected)
+            return ISO7816.SW_WRONG_LENGTH;
+        OwnerPIN target = reference == (byte)0x02 ? signaturePin : (reference == (byte)0x06 ? puk : pin);
         if (!target.check(data, offset, (byte)expected)) {
             setPinAuthenticated(reference, false);
             return (short)(0x63C0 | target.getTriesRemaining());
@@ -1695,24 +1674,30 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private void setPinAuthenticated(byte reference, boolean value) {
-        if (sharedPinAuthentication == null) initPinObjects();
-        if (reference == (byte)0x02) sharedPinAuthentication[0] = value;
-        else if (reference == (byte)0x05) sharedPinAuthentication[1] = value;
-        else if (reference == (byte)0x06) sharedPinAuthentication[2] = value;
+        if (sharedPinAuthentication == null)
+            initPinObjects();
+        if (reference == (byte)0x02)
+            sharedPinAuthentication[0] = value;
+        else if (reference == (byte)0x05)
+            sharedPinAuthentication[1] = value;
+        else if (reference == (byte)0x06)
+            sharedPinAuthentication[2] = value;
     }
 
     private boolean pinAuthenticated(byte reference) {
-        if (sharedPinAuthentication == null) initPinObjects();
-        if (reference == (byte)0x02) return sharedPinAuthentication[0];
-        if (reference == (byte)0x05) return sharedPinAuthentication[1];
-        if (reference == (byte)0x06) return sharedPinAuthentication[2];
+        if (sharedPinAuthentication == null)
+            initPinObjects();
+        if (reference == (byte)0x02)
+            return sharedPinAuthentication[0];
+        if (reference == (byte)0x05)
+            return sharedPinAuthentication[1];
+        if (reference == (byte)0x06)
+            return sharedPinAuthentication[2];
         return false;
     }
 
-    public short verify(byte reference, short firstThree, short middleThree,
-            short lastFour, short length) {
-        if (pinlessInstance || (reference != (byte)0x02 && reference != (byte)0x05
-                && reference != (byte)0x06))
+    public short verify(byte reference, short firstThree, short middleThree, short lastFour, short length) {
+        if (pinlessInstance || (reference != (byte)0x02 && reference != (byte)0x05 && reference != (byte)0x06))
             return ISO7816.SW_INCORRECT_P1P2;
         if (length != (reference == (byte)0x06 ? PUK_LENGTH : PIN_LENGTH))
             return ISO7816.SW_WRONG_LENGTH;
@@ -1720,8 +1705,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         return verifyOwnedPin(reference, pinScratch, (short)0, length);
     }
 
-    public short change(byte p1, byte p2, short firstThree, short middleThree,
-            short lastFour, short length) {
+    public short change(byte p1, byte p2, short firstThree, short middleThree, short lastFour, short length) {
         byte reference = (byte)(p2 & 0x7F);
         if (pinlessInstance || (reference != (byte)0x05 && reference != (byte)0x02))
             return ISO7816.SW_INCORRECT_P1P2;
@@ -1743,12 +1727,11 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     public short retryStatus(byte reference) {
-        if (pinlessInstance || (reference != (byte)0x02 && reference != (byte)0x05
-                && reference != (byte)0x06))
+        if (pinlessInstance || (reference != (byte)0x02 && reference != (byte)0x05 && reference != (byte)0x06))
             return ISO7816.SW_INCORRECT_P1P2;
-        OwnerPIN target = reference == (byte)0x02 ? signaturePin
-                : (reference == (byte)0x06 ? puk : pin);
-        if (target == null) return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
+        OwnerPIN target = reference == (byte)0x02 ? signaturePin : (reference == (byte)0x06 ? puk : pin);
+        if (target == null)
+            return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
         return (short)(0x63C0 | target.getTriesRemaining());
     }
 
@@ -1757,19 +1740,21 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private OwnerPIN userPin(byte reference) {
-        if (reference == (byte)0x02) return signaturePin;
-        if (reference == (byte)0x05) return pin;
+        if (reference == (byte)0x02)
+            return signaturePin;
+        if (reference == (byte)0x05)
+            return pin;
         return null;
     }
 
     private short changePin(byte p1, byte p2, byte[] data, short offset, short length) {
         byte reference = (byte)(p2 & 0x7F);
-        if (pinlessView() && reference != (byte)0x05) return ISO7816.SW_INCORRECT_P1P2;
+        if (pinlessView() && reference != (byte)0x05)
+            return ISO7816.SW_INCORRECT_P1P2;
         if (pinlessInstance) {
             if (reference != (byte)0x05 && reference != (byte)0x02)
                 return ISO7816.SW_INCORRECT_P1P2;
-            if (p1 == (byte)0x01 && !(reference == (byte)0x02
-                    ? pinAuthenticated((byte)0x02) : pinAuthenticated((byte)0x05)))
+            if (p1 == (byte)0x01 && !(reference == (byte)0x02 ? pinAuthenticated((byte)0x02) : pinAuthenticated((byte)0x05)))
                 return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
             return callSharedChange(p1, p2, data, offset, length);
         }
@@ -1778,7 +1763,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             return ISO7816.SW_INCORRECT_P1P2;
 
         if (p1 == (byte)0x01) {
-            if (length != PIN_LENGTH) return ISO7816.SW_WRONG_LENGTH;
+            if (length != PIN_LENGTH)
+                return ISO7816.SW_WRONG_LENGTH;
             boolean authenticated = pinAuthenticated(reference);
             if (!authenticated && pinUnblockAuthorized != reference)
                 return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
@@ -1789,7 +1775,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
 
         if (p1 == (byte)0x00) {
-            if (length != (short)(PIN_LENGTH * 2)) return ISO7816.SW_WRONG_LENGTH;
+            if (length != (short)(PIN_LENGTH * 2))
+                return ISO7816.SW_WRONG_LENGTH;
             if (!target.check(data, offset, PIN_LENGTH))
                 return (short)(0x63C0 | target.getTriesRemaining());
             target.update(data, (short)(offset + PIN_LENGTH), PIN_LENGTH);
@@ -1802,7 +1789,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     private short unblockPin(byte p1, byte p2, short length) {
         byte reference = (byte)(p2 & 0x7F);
-        if (pinlessView() && reference != (byte)0x05) return ISO7816.SW_INCORRECT_P1P2;
+        if (pinlessView() && reference != (byte)0x05)
+            return ISO7816.SW_INCORRECT_P1P2;
         if (pinlessInstance) {
             if (reference != (byte)0x05 && reference != (byte)0x02)
                 return ISO7816.SW_INCORRECT_P1P2;
@@ -1814,10 +1802,10 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private short unblockOwnedPin(byte p1, byte p2, short length) {
         byte reference = (byte)(p2 & 0x7F);
         OwnerPIN target = userPin(reference);
-        if (target == null || p1 != (byte)0x03
-                || p2 != (byte)(reference | 0x80))
+        if (target == null || p1 != (byte)0x03 || p2 != (byte)(reference | 0x80))
             return ISO7816.SW_INCORRECT_P1P2;
-        if (length != 0) return ISO7816.SW_WRONG_LENGTH;
+        if (length != 0)
+            return ISO7816.SW_WRONG_LENGTH;
         if (!pinAuthenticated((byte)0x06))
             return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
         target.resetAndUnblock();
@@ -1836,16 +1824,16 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             short oid = findTlv(buffer, cdataOffset, count, (byte)0x80);
             short ref = findTlv(buffer, cdataOffset, count, (byte)0x83);
             if (oid < 0 || ref < 0 || buffer[(short)(oid + 1)] != (byte)10
-                    || Util.arrayCompare(buffer, (short)(oid + 2), EF_CARDACCESS,
-                            (short)6, (short)10) != 0
+                    || Util.arrayCompare(buffer, (short)(oid + 2), EF_CARDACCESS, (short)6, (short)10) != 0
                     || buffer[(short)(ref + 1)] != (byte)1) {
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
             }
             paceSecretRef = buffer[(short)(ref + 2)];
-            if (paceSecretRef < (byte)0x02 || paceSecretRef > (byte)0x04) {
+            if (paceSecretRef < (byte)0x02 || paceSecretRef > (byte)0x04)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-            }
-            try { initPaceCrypto(); } catch (CryptoException e) {
+            try {
+                initPaceCrypto();
+            } catch (CryptoException e) {
                 ISOException.throwIt(ISO7816.SW_FUNC_NOT_SUPPORTED);
             }
             resetSecureState();
@@ -1863,10 +1851,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             signKeyReference = buffer[(short)(alg + 3)];
             if (pinlessView() && signKeyReference != (byte)0xA1)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-            if (signAlgorithm != (byte)0x11 && signAlgorithm != (byte)0x21
-                    && signAlgorithm != (byte)0x22) {
+            if (signAlgorithm != (byte)0x11 && signAlgorithm != (byte)0x21 && signAlgorithm != (byte)0x22)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-            }
             ISOException.throwIt(ISO7816.SW_NO_ERROR);
         }
         ISOException.throwIt(ISO7816.SW_INCORRECT_P1P2);
@@ -1878,10 +1864,13 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         while (p < end) {
             short tagOffset = p;
             byte tag = b[p++];
-            if (p >= end) return (short)-1;
+            if (p >= end)
+                return (short)-1;
             short n = (short)(b[p++] & 0xFF);
-            if (n > 127 || (short)(p + n) > end) return (short)-1;
-            if (tag == wanted) return tagOffset;
+            if (n > 127 || (short)(p + n) > end)
+                return (short)-1;
+            if (tag == wanted)
+                return tagOffset;
             p += n;
         }
         return (short)-1;
@@ -1889,25 +1878,22 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     private void handleGeneralAuthenticate(APDU apdu, byte[] buffer) {
         short count = apdu.setIncomingAndReceive();
-        if (buffer[ISO7816.OFFSET_P1] != 0 || buffer[ISO7816.OFFSET_P2] != 0) {
+        if (buffer[ISO7816.OFFSET_P1] != 0 || buffer[ISO7816.OFFSET_P2] != 0)
             ISOException.throwIt(ISO7816.SW_INCORRECT_P1P2);
-        }
-        if (paceSecretRef < 2 || paceSecretRef > 4) {
+        if (paceSecretRef < 2 || paceSecretRef > 4)
             ISOException.throwIt(ISO7816.SW_CONDITIONS_NOT_SATISFIED);
-        }
         paceGeneralAuthenticate(apdu, buffer, count);
     }
 
     private void paceGeneralAuthenticate(APDU apdu, byte[] buffer, short count) {
         short outer = apdu.getOffsetCdata();
-        if (count < 2 || buffer[outer] != (byte)0x7C
-                || (short)(buffer[(short)(outer + 1)] & 0xFF) != (short)(count - 2)) {
+        if (count < 2 || buffer[outer] != (byte)0x7C || (short)(buffer[(short)(outer + 1)] & 0xFF) != (short)(count - 2))
             ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
-        }
         short inner = (short)(outer + 2);
         short innerLength = (short)(count - 2);
         if (paceStage == 0) {
-            if (innerLength != 0) ISOException.throwIt(ISO7816.SW_WRONG_DATA);
+            if (innerLength != 0)
+                ISOException.throwIt(ISO7816.SW_WRONG_DATA);
             generateEncryptedNonce();
             paceStage = 1;
             sendGaResponse(apdu, (byte)0x80, work, (short)800, (short)16);
@@ -1915,9 +1901,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         if (paceStage == 1) {
             short field = findTlv(buffer, inner, innerLength, (byte)0x81);
-            if (field < 0 || buffer[(short)(field + 1)] != (byte)PACE_POINT_LENGTH) {
+            if (field < 0 || buffer[(short)(field + 1)] != (byte)PACE_POINT_LENGTH)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-            }
             Util.arrayCopyNonAtomic(buffer, (short)(field + 2), terminalMappingPublic, (short)0, PACE_POINT_LENGTH);
             performMapping();
             paceStage = 2;
@@ -1926,9 +1911,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         if (paceStage == 2) {
             short field = findTlv(buffer, inner, innerLength, (byte)0x83);
-            if (field < 0 || buffer[(short)(field + 1)] != (byte)PACE_POINT_LENGTH) {
+            if (field < 0 || buffer[(short)(field + 1)] != (byte)PACE_POINT_LENGTH)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-            }
             Util.arrayCopyNonAtomic(buffer, (short)(field + 2), terminalEphemeralPublic, (short)0, PACE_POINT_LENGTH);
             performEphemeralAgreement();
             calculatePaceKeys();
@@ -1938,9 +1922,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         if (paceStage == 3) {
             short field = findTlv(buffer, inner, innerLength, (byte)0x85);
-            if (field < 0 || buffer[(short)(field + 1)] != (byte)8) {
+            if (field < 0 || buffer[(short)(field + 1)] != (byte)8)
                 ISOException.throwIt(ISO7816.SW_WRONG_DATA);
-            }
             /* The terminal authenticates the card's ephemeral public key. */
             makePaceToken(cardEphemeralPublic, (short)0, work);
             if (Util.arrayCompare(work, (short)0, buffer, (short)(field + 2), (short)8) != 0) {
@@ -2009,8 +1992,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
                 work[(short)(t0 + i)] ^= (byte)(work[(short)(t1 + i)] ^ work[(short)(t2 + i)]);
             }
             aesEcb.init(paceKey, Cipher.MODE_ENCRYPT);
-            aesEcb.doFinal(work, t0, (short)16, work,
-                    round == (byte)1 ? key1 : key2);
+            aesEcb.doFinal(work, t0, (short)16, work, round == (byte)1 ? key1 : key2);
             /* The second derivation uses the same fixed input construction. */
             Util.arrayFillNonAtomic(work, t0, (short)16, (byte)0);
             aesEcb.init(paceKey, Cipher.MODE_ENCRYPT);
@@ -2033,7 +2015,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             byte oldCarry = carry;
             carry = (byte)(data[(short)(from + i)] & (byte)0x80);
             byte value = (byte)((data[(short)(from + i)] << 1) | (oldCarry != 0 ? 1 : 0));
-            if (i == 15 && oldCarry != 0) value = (byte)((value ^ (byte)0x87) | 1);
+            if (i == 15 && oldCarry != 0)
+                value = (byte)((value ^ (byte)0x87) | 1);
             data[(short)(to + i)] = value;
         }
     }
@@ -2054,14 +2037,16 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             ISOException.throwIt((short)0x6F10);
         }
         n = ((ECPublicKey)mappingPair.getPublic()).getW(mappingPublic, (short)0);
-        if (n != PACE_POINT_LENGTH) ISOException.throwIt((short)0x6F11);
+        if (n != PACE_POINT_LENGTH)
+            ISOException.throwIt((short)0x6F11);
         try {
             ecdhXY.init((ECPrivateKey)mappingPair.getPrivate());
             n = ecdhXY.generateSecret(terminalMappingPublic, (short)0, PACE_POINT_LENGTH, work, (short)0);
         } catch (CryptoException e) {
             ISOException.throwIt((short)0x6F12);
         }
-        if (n != PACE_POINT_LENGTH) ISOException.throwIt((short)0x6F13);
+        if (n != PACE_POINT_LENGTH)
+            ISOException.throwIt((short)0x6F13);
 
         try {
             setPaceCurve((ECKey)nonceScalar);
@@ -2071,7 +2056,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         } catch (CryptoException e) {
             ISOException.throwIt((short)0x6F14);
         }
-        if (n != PACE_POINT_LENGTH) ISOException.throwIt((short)0x6F15);
+        if (n != PACE_POINT_LENGTH)
+            ISOException.throwIt((short)0x6F15);
     }
 
     private void performEphemeralAgreement() {
@@ -2081,10 +2067,12 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         ((ECKey)ephemeralPair.getPublic()).setG(mappedGenerator, (short)0, PACE_POINT_LENGTH);
         ephemeralPair.genKeyPair();
         short n = ((ECPublicKey)ephemeralPair.getPublic()).getW(cardEphemeralPublic, (short)0);
-        if (n != PACE_POINT_LENGTH) ISOException.throwIt(ISO7816.SW_UNKNOWN);
+        if (n != PACE_POINT_LENGTH)
+            ISOException.throwIt(ISO7816.SW_UNKNOWN);
         ecdh.init((ECPrivateKey)ephemeralPair.getPrivate());
         n = ecdh.generateSecret(terminalEphemeralPublic, (short)0, PACE_POINT_LENGTH, work, (short)700);
-        if (n != PACE_SECRET_LENGTH) ISOException.throwIt(ISO7816.SW_UNKNOWN);
+        if (n != PACE_SECRET_LENGTH)
+            ISOException.throwIt(ISO7816.SW_UNKNOWN);
     }
 
     private void calculatePaceKeys() {
@@ -2095,8 +2083,10 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             work[(short)(PACE_SECRET_LENGTH + 2)] = (byte)0;
             work[(short)(PACE_SECRET_LENGTH + 3)] = (byte)(i + 1);
             sha256.doFinal(work, (short)0, (short)(PACE_SECRET_LENGTH + 4), work, (short)800);
-            if (i == 0) smSessionKey.setKey(work, (short)800);
-            else smMacKey.setKey(work, (short)800);
+            if (i == 0)
+                smSessionKey.setKey(work, (short)800);
+            else
+                smMacKey.setKey(work, (short)800);
         }
     }
 
@@ -2118,8 +2108,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         aesCmac256(smMacKey, work, (short)0, p, output, (short)0);
     }
 
-    private void aesCmac256(AESKey key, byte[] data, short offset, short length,
-            byte[] output, short outputOffset) {
+    private void aesCmac256(AESKey key, byte[] data, short offset, short length, byte[] output, short outputOffset) {
         short state = (short)1000;
         short l = (short)1016;
         short k1 = (short)1032;
@@ -2134,7 +2123,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         shiftSubkey(work, k1, k2);
         short roundedLength = (short)(length + 15);
         short blocks = (short)(roundedLength / 16);
-        if (blocks == 0) blocks = 1;
+        if (blocks == 0)
+            blocks = 1;
         boolean complete = length > 0 && (length & 15) == 0;
         for (short i = 0; i < (short)(blocks - 1); i++) {
             for (short j = 0; j < 16; j++)
@@ -2167,7 +2157,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             b[(short)(target + i)] = (byte)((value << 1) | carry);
             carry = (byte)((value >>> 7) & 1);
         }
-        if (carry != 0) b[(short)(target + 15)] ^= (byte)0x87;
+        if (carry != 0)
+            b[(short)(target + 15)] ^= (byte)0x87;
     }
 
     private void sendGaResponse(APDU apdu, byte tag, byte[] value, short offset, short length) {
@@ -2185,35 +2176,36 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private void computeDigitalSignature(APDU apdu, byte[] buffer) {
         short count = apdu.setIncomingAndReceive();
         short cdataOffset = apdu.getOffsetCdata();
-        if (!signingPinValidated()) {
+        if (!signingPinValidated())
             ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
-        }
-        if (count < 1 || count > 128) ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
-        try { initSigningCrypto(); } catch (CryptoException e) {
+        if (count < 1 || count > 128)
+            ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
+        try {
+            initSigningCrypto();
+        } catch (CryptoException e) {
             ISOException.throwIt(ISO7816.SW_FUNC_NOT_SUPPORTED);
         }
         short sigLength;
         try {
             if (signAlgorithm == (byte)0x11) {
-                if (count != (short)20) ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
+                if (count != (short)20)
+                    ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
                 signer = precomputedSigner();
                 signer.init(selectedSigningKey(), Signature.MODE_SIGN);
-                sigLength = signer.signPreComputedHash(buffer, cdataOffset,
-                        count, work, (short)0);
+                sigLength = signer.signPreComputedHash(buffer, cdataOffset, count, work, (short)0);
             } else if (signAlgorithm == (byte)0x21) {
-                if (count != (short)32) ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
+                if (count != (short)32)
+                    ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
                 signer = precomputedSigner();
                 signer.init(selectedSigningKey(), Signature.MODE_SIGN);
-                sigLength = signer.signPreComputedHash(buffer, cdataOffset,
-                        count, work, (short)0);
+                sigLength = signer.signPreComputedHash(buffer, cdataOffset, count, work, (short)0);
             } else {
                 if (count != (short)48)
                     ISOException.throwIt((short)0x6984);
                 short digestLength = copyRawEcdsaDigest(buffer, cdataOffset, count);
                 signer = precomputedSigner();
                 signer.init(selectedSigningKey(), Signature.MODE_SIGN);
-                sigLength = signer.signPreComputedHash(work, (short)1600,
-                        digestLength, work, (short)0);
+                sigLength = signer.signPreComputedHash(work, (short)1600, digestLength, work, (short)0);
             }
         } catch (CryptoException e) {
             ISOException.throwIt(ISO7816.SW_FUNC_NOT_SUPPORTED);
@@ -2227,9 +2219,12 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private boolean signingPinValidated() {
-        if (pinlessView()) return signKeyReference == (byte)0xA1;
-        if (signKeyReference == (byte)0xA1) return pinAuthenticated((byte)0x05);
-        if (signKeyReference == (byte)0xA2) return pinAuthenticated((byte)0x02);
+        if (pinlessView())
+            return signKeyReference == (byte)0xA1;
+        if (signKeyReference == (byte)0xA1)
+            return pinAuthenticated((byte)0x05);
+        if (signKeyReference == (byte)0xA2)
+            return pinAuthenticated((byte)0x02);
         return false;
     }
 
@@ -2254,25 +2249,30 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         /* J2R may invalidate the EC private-key object after a precomputed
          * ECDSA operation. Recreate it before the next operation if needed. */
         if (key == null || !key.isInitialized()) {
-            key = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE,
-                    KeyBuilder.LENGTH_EC_FP_384, false);
+            key = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE, KeyBuilder.LENGTH_EC_FP_384, false);
             setCurve((ECKey)key, CurveData.G);
             key.setS(scalar, (short)0, (short)scalar.length);
-            if (pinlessView()) pinlessKey = key;
-            else if (signKeyReference == (byte)0xA2) signatureKey = key;
-            else signingKey = key;
+            if (pinlessView())
+                pinlessKey = key;
+            else if (signKeyReference == (byte)0xA2)
+                signatureKey = key;
+            else
+                signingKey = key;
         }
         return key;
     }
 
     private short normalizeEcdsaSignature(byte[] signature, short offset, short length) {
-        if (length == (short)96) return length;
+        if (length == (short)96)
+            return length;
         return derEcdsaToRaw(signature, offset, length);
     }
 
     private short logicalFileSize(short fid, short storedLength) {
-        if (fid == FID_DIR) return (short)0x0200;
-        if (fid == FID_ENCRYPTED_CAN) return (short)0x0018;
+        if (fid == FID_DIR)
+            return (short)0x0200;
+        if (fid == FID_ENCRYPTED_CAN)
+            return (short)0x0018;
         // The files/new arrays are full binary images, including their original
         // allocation size and padding, for both application instances.
         return storedLength;
@@ -2283,15 +2283,14 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         byte p2 = buffer[ISO7816.OFFSET_P2];
         short count = apdu.setIncomingAndReceive();
         short fidOffset = apdu.getOffsetCdata();
-        if (p1 == (byte)0x0A) {
-            ISOException.throwIt(checkPinReferenceSelection(p2, buffer,
-                    fidOffset, count, false));
-        }
+        if (p1 == (byte)0x0A)
+            ISOException.throwIt(checkPinReferenceSelection(p2, buffer, fidOffset, count, false));
         if (p1 == (byte)0x04) {
             if (p2 != (byte)0x00 && p2 != (byte)0x0C)
                 ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
             short aidLength = selectApplicationAid(buffer, fidOffset, count);
-            if (aidLength == (short)0) ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
+            if (aidLength == (short)0)
+                ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
             if (count == aidLength) {
                 selected = null;
                 selectedFileSize = 0;
@@ -2310,19 +2309,18 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         } else if (p1 == (byte)0x08 || p1 == (byte)0x09) {
             if (count < 2 || (count & 1) != 0 || (p2 != (byte)0x00 && p2 != (byte)0x0C))
                 ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
-        } else {
+        } else
             ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
-        }
         fidOffset = (short)(fidOffset + count - 2);
-        short fid = (short)(((buffer[fidOffset] & 0xFF) << 8)
-                | (buffer[(short)(fidOffset + 1)] & 0xFF));
-        if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00
-                && (fid == FID_ODF || fid == FID_TOKEN_INFO))
+        short fid = (short)(((buffer[fidOffset] & 0xFF) << 8) | (buffer[(short)(fidOffset + 1)] & 0xFF));
+        if (mrtdView && p1 == (byte)0x09 && p2 == (byte)0x00 && (fid == FID_ODF || fid == FID_TOKEN_INFO))
             ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
-        if (fid == FID_MF || fid == FID_PKCS15_DF) selected = null;
+        if (fid == FID_MF || fid == FID_PKCS15_DF)
+            selected = null;
         else {
             selected = pkcs15File(fid);
-            if (selected == null) ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
+            if (selected == null)
+                ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
         }
         selectedFileSize = logicalFileSize(fid, selected == null ? (short)0 : (short)selected.length);
         if (p2 == (byte)0x00) {
@@ -2332,24 +2330,19 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         ISOException.throwIt(ISO7816.SW_NO_ERROR);
     }
 
-    private short checkPinReferenceSelection(byte p2, byte[] data, short offset,
-            short length, boolean secureMessaging) {
+    private short checkPinReferenceSelection(byte p2, byte[] data, short offset, short length, boolean secureMessaging) {
         if (p2 != (byte)0x00 || length != (short)2 || data[offset] != (byte)0x00)
             return ISO7816.SW_WRONG_LENGTH;
         byte reference = data[(short)(offset + 1)];
-        if (reference != (byte)0x02 && reference != (byte)0x05
-                && reference != (byte)0x06)
+        if (reference != (byte)0x02 && reference != (byte)0x05 && reference != (byte)0x06)
             return ISO7816.SW_INCORRECT_P1P2;
         if (reference == (byte)0x05)
-            return secureMessaging ? (short)0x6981
-                    : ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
-        return pinAuthenticated(reference) ? ISO7816.SW_NO_ERROR
-                : ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
+            return secureMessaging ? (short)0x6981 : ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
+        return pinAuthenticated(reference) ? ISO7816.SW_NO_ERROR : ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
     }
 
     private void readBinary(APDU apdu, byte[] buffer) {
-        if ((selected == CardData.ENCRYPTED_CAN || selected == EF_CCCC)
-                && !isContactInterface())
+        if ((selected == CardData.ENCRYPTED_CAN || selected == EF_CCCC) && !isContactInterface())
             ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
         if ((buffer[ISO7816.OFFSET_P1] & (byte)0x80) != 0) {
             if ((buffer[ISO7816.OFFSET_P1] & (byte)0x1F) != (byte)0x1C)
@@ -2357,12 +2350,13 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             selected = EF_CARDACCESS;
             selectedFileSize = (short)EF_CARDACCESS.length;
         }
-        if (selected == null) ISOException.throwIt(ISO7816.SW_COMMAND_NOT_ALLOWED);
+        if (selected == null)
+            ISOException.throwIt(ISO7816.SW_COMMAND_NOT_ALLOWED);
         short offset = (buffer[ISO7816.OFFSET_P1] & (byte)0x80) != 0
                 ? (short)(buffer[ISO7816.OFFSET_P2] & 0xFF)
-                : (short)(((buffer[ISO7816.OFFSET_P1] & 0x7F) << 8)
-                        | (buffer[ISO7816.OFFSET_P2] & 0xFF));
-        if (offset >= selectedFileSize) ISOException.throwIt(ISO7816.SW_WRONG_P1P2);
+                : (short)(((buffer[ISO7816.OFFSET_P1] & 0x7F) << 8) | (buffer[ISO7816.OFFSET_P2] & 0xFF));
+        if (offset >= selectedFileSize)
+            ISOException.throwIt(ISO7816.SW_WRONG_P1P2);
         short remaining = (short)(selectedFileSize - offset);
         short le = apdu.setOutgoing();
         short amount = remaining < le ? remaining : le;
@@ -2370,7 +2364,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (offset < selected.length) {
             short available = (short)(selected.length - offset);
             short copyLength = available < amount ? available : amount;
-            if (copyLength > 0) Util.arrayCopyNonAtomic(selected, offset, work, (short)0, copyLength);
+            if (copyLength > 0)
+                Util.arrayCopyNonAtomic(selected, offset, work, (short)0, copyLength);
         }
         apdu.setOutgoingLength(amount);
         apdu.sendBytesLong(work, (short)0, amount);

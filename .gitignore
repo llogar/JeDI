@@ -1,4 +1,5 @@
 build/
+C
 *.cap
 *.class
 tools/ant-javacard.jar
