@@ -55,20 +55,16 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static final byte[] AID_eMRTD = {
         (byte)0xA0, (byte)0x00, (byte)0x00, (byte)0x02, (byte)0x47, (byte)0x10, (byte)0x01
     };
-    private static final short FID_NormPIN = (short)0x0005;
-    private static final short FID_PUK = (short)0x0006;
-    private static final short FID_SignPIN = (short)0x0002;
-    private static final short FID_SIGNING_KEY = (short)0x0104;
-    private static final byte REF_SignPIN = (byte)0x02;
-    private static final byte REF_NormPIN = (byte)0x05;
-    private static final byte REF_PUK = (byte)0x06;
     private static final byte ECDSA_SHA1 = (byte)0x11;
     private static final byte ECDSA_SHA256 = (byte)0x21;
     private static final byte ECDSA_RAW = (byte)0x22;
-    /* Fixed E000 key-derivation serial; only the CAN is configurable at install. */
-    private static final byte[] E000_SEED = {
-        (byte)0xEC, (byte)0x1A, (byte)0x4D, (byte)0x6A, (byte)0xA5, (byte)0x08, (byte)0xA1, (byte)0xDF
-    };
+    private static final byte  REF_SignPIN = (byte)0x02;
+    private static final short FID_SignPIN = (short)0x0002;
+    private static final byte  REF_NormPIN = (byte)0x05;
+    private static final short FID_NormPIN = (short)0x0005;
+    private static final byte  REF_PUK = (byte)0x06;
+    private static final short FID_PUK = (short)0x0006;
+    private static final short FID_SIGNING_KEY = (short)0x0104;
     /* AID30 and AID31 are mutually selected applet instances of this package.
      * Share their CLEAR_ON_DESELECT scratch space so the second instance does
      * not exhaust JCOP transient RAM after the first instance has been used. */
@@ -103,6 +99,10 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     /* A 256-byte short Le must include DO87, DO99 and DO8E overhead. */
     private static final short SM_MAX_RESPONSE_DATA = (short)223;
 
+    /* Fixed E000 key-derivation seed; kept in the file tail for OpenSC compatibility. */
+    private static final byte[] E000_SEED = {
+        (byte)0xEC, (byte)0x1A, (byte)0x4D, (byte)0x6A, (byte)0xA5, (byte)0x08, (byte)0xA1, (byte)0xDF
+    };
     private static final byte[] PACE_CAN_MAGIC_KEY = {
         (byte)0xC8, (byte)0x12, (byte)0x0F, (byte)0xD8, (byte)0x21, (byte)0x20, (byte)0x1F, (byte)0x77, (byte)0xF1, (byte)0x83, (byte)0x9D, (byte)0xD8, (byte)0x86, (byte)0xB0, (byte)0x5C, (byte)0xF2,
         (byte)0x4F, (byte)0x7E, (byte)0x52, (byte)0x66, (byte)0xE5, (byte)0x87, (byte)0x89, (byte)0x2B, (byte)0xF4, (byte)0xC5, (byte)0xE5, (byte)0x4C, (byte)0x54, (byte)0xA1, (byte)0x55, (byte)0x30
@@ -366,15 +366,11 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (bArray == null || bOffset >= bArray.length)
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
         short installEnd = (short)(bOffset + bLength);
-        /* EF.CAN ends with E000_SEED once written. Set the default only on the
-         * first install, so that a later instance installed without parameters
-         * keeps the CAN that is already configured. */
-        if (CardData.EF_CAN[16] != E000_SEED[0])
-            createDefaultEncryptedCan();
         byte aidLength = bArray[bOffset];
         short aidOffset = (short)(bOffset + 1);
         if ((short)(aidOffset + aidLength) > installEnd || !isSupportedInstanceAid(bArray, aidOffset, aidLength))
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
+        createDefaultEncryptedCan();
         short instanceAIDOffset = aidOffset;
         byte instanceAIDLength = aidLength;
         short parameterOffset = (short)(aidOffset + aidLength);
@@ -413,7 +409,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     /* App-specific install parameters are E0 01 || CAN || PIN || PUK,
      * with each credential encoded as fixed-length ASCII digits. Installers
-     * without app-specific parameters keep the current CAN (initially DEFAULT_CAN). */
+     * without app-specific parameters use DEFAULT_CAN. */
     private static void configureEncryptedCan(byte[] params, short offset, short length) {
         /* Some installers pass the C9 application-parameter TLV intact;
          * others pass only its value to Applet.install(). */
@@ -722,17 +718,17 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             handleMse(apdu, buffer);
         else if (ins == INS_GENERAL_AUTHENTICATE)
             handleGeneralAuthenticate(apdu, buffer);
-        else if (ins == INS_SIGN) {
-            if (buffer[ISO7816.OFFSET_P1] != (byte)0x9E || buffer[ISO7816.OFFSET_P2] != (byte)0x9A)
-                ISOException.throwIt(ISO7816.SW_INCORRECT_P1P2);
-            computeDigitalSignature(apdu, buffer);
-        } else if (ins == INS_GET_DATA)
+        else if (ins == INS_GET_DATA)
             getData(apdu, buffer);
         else if (ins == (byte)0xDA)
             putData(apdu, buffer);
         else if (ins == (byte)0x84)
             getChallenge(apdu, buffer);
-        else
+        else if (ins == INS_SIGN) {
+            if (buffer[ISO7816.OFFSET_P1] != (byte)0x9E || buffer[ISO7816.OFFSET_P2] != (byte)0x9A)
+                ISOException.throwIt(ISO7816.SW_INCORRECT_P1P2);
+            computeDigitalSignature(apdu, buffer);
+        } else
             ISOException.throwIt(ISO7816.SW_INS_NOT_SUPPORTED);
     }
 
@@ -1152,7 +1148,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             if (selected == null)
                 return ISO7816.SW_FILE_NOT_FOUND;
         }
-        selectedFileSize = logicalFileSize(fid, selected == null ? (short)0 : (short)selected.length);
+        selectedFileSize = selected == null ? (short)0 : (short)selected.length;
         if (p2 == (byte)0x00)
             lastResponseLength = writeFcp(response, responseOffset, fid, selectedFileSize, true, p1);
         return ISO7816.SW_NO_ERROR;
@@ -1299,14 +1295,16 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             target[p++] = (byte)0x30;
             target[p++] = (byte)0xFF;
         } else if (fid == CommonFiles.FID_EF_PinInfo) {
-            /* The original eOI DC00 FCI advertises 0000FF here, even though
-             * its file size in tag 80 is 0150. Preserve that byte-for-byte. */
             target[p++] = (byte)0x00;
-            target[p++] = (byte)0x00;
+            target[p++] = !isContactInterface() ? (byte)0x10 : (byte)0x00;
+            target[p++] = (byte)0xFF;
+        } else if (fid == CommonFiles.FID_EF_CCCC) {
+            target[p++] = (byte)0xFF;
+            target[p++] = (byte)0xFF;
             target[p++] = (byte)0xFF;
         } else {
-            boolean hasLifecycleAttribute = secureMessaging && !pinlessView() && (fid == CardData.FID_EF_CAN || fid == PodpisInPrijava_certs.FID_EF_eOI_podpis || fid == PodpisInPrijava_certs.FID_EF_eOI_prijava);
-            target[p++] = hasLifecycleAttribute ? (byte)0x10 : (byte)0x00;
+            boolean authRequired = !isContactInterface() && (fid == CardData.FID_EF_CAN || fid == PodpisInPrijava_certs.FID_EF_eOI_prijava || fid == PodpisInPrijava_certs.FID_EF_eOI_podpis);
+            target[p++] = authRequired ? (byte)0x10 : (byte)0x00;
             target[p++] = (byte)0xFF;
             target[p++] = (byte)0xFF;
         }
@@ -1930,8 +1928,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         Util.arrayCopyNonAtomic(work, key1, work, input, (short)16);
         Util.arrayCopyNonAtomic(work, key2, work, (short)(input + 16), (short)16);
         paceKey.setKey(work, input);
+        Util.arrayCopyNonAtomic(CardData.EF_CAN, (short)0, work, t1, (short)16);
         aesEcb.init(paceKey, Cipher.MODE_DECRYPT);
-        aesEcb.doFinal(CardData.EF_CAN, (short)0, (short)16, work, result);
+        aesEcb.doFinal(work, t1, (short)16, work, result);
         Util.arrayCopyNonAtomic(work, result, paceCan, (short)0, (short)16);
     }
 
@@ -2172,7 +2171,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             key = signingKey;
             scalar = PodpisInPrijava.EF_eOI_prijava_privKey;
         }
-        /* J2R may invalidate the EC private-key object after a precomputed
+        /* JxR may invalidate the EC private-key object after a precomputed
          * ECDSA operation. Recreate it before the next operation if needed. */
         if (key == null || !key.isInitialized()) {
             key = (ECPrivateKey)KeyBuilder.buildKey(KeyBuilder.TYPE_EC_FP_PRIVATE, KeyBuilder.LENGTH_EC_FP_384, false);
@@ -2192,16 +2191,6 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (length == (short)96)
             return length;
         return derEcdsaToRaw(signature, offset, length);
-    }
-
-    private short logicalFileSize(short fid, short storedLength) {
-        if (fid == CardData.FID_EF_DIR)
-            return (short)0x0200;
-        if (fid == CardData.FID_EF_CAN)
-            return (short)0x0018;
-        // The files/new arrays are full binary images, including their original
-        // allocation size and padding, for both application instances.
-        return storedLength;
     }
 
     private void selectFile(APDU apdu, byte[] buffer) {
@@ -2248,7 +2237,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             if (selected == null)
                 ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
         }
-        selectedFileSize = logicalFileSize(fid, selected == null ? (short)0 : (short)selected.length);
+        selectedFileSize = selected == null ? (short)0 : (short)selected.length;
         if (p2 == (byte)0x00) {
             sendFcp(apdu, fid, selectedFileSize, p1);
             return;
