@@ -1169,7 +1169,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private short externalAuthenticateStatus() {
-        return selected == null ? ISO7816.SW_COMMAND_NOT_ALLOWED : ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED;
+        /* Just a wild guess, based on genuine eOI APDU logs */
+        return selected == CommonFiles.EF_C011 ? ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED : ISO7816.SW_COMMAND_NOT_ALLOWED;
     }
 
     private byte[] pkcs15File(short fid) {
