@@ -373,6 +373,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if ((short)(aidOffset + aidLength) > installEnd || !isSupportedInstanceAid(bArray, aidOffset, aidLength))
             ISOException.throwIt(ISO7816.SW_WRONG_DATA);
         createDefaultEncryptedCan();
+        PodpisInPrijava.init();
+        PrijavaBrezPINa.init();
         short instanceAIDOffset = aidOffset;
         byte instanceAIDLength = aidLength;
         short parameterOffset = (short)(aidOffset + aidLength);
