@@ -45,7 +45,7 @@ make_jcardsim()
   [ -d "$HOME/jcardsim" ] && [ ! -f "$HOME/jcardsim/target/jcardsim-3.0.5-SNAPSHOT.jar" ] && rm -rf "$HOME/jcardsim"
   [ -f "$HOME/jcardsim/target/jcardsim-3.0.5-SNAPSHOT.jar" ] && return 0
   cd "$HOME"
-  git clone -b JeDI https://github.com/llogar/jcardsim.git
+  git clone -b JeDI-jcardsim https://github.com/llogar/jcardsim.git
   cd jcardsim
   mvn initialize
   mvn install
