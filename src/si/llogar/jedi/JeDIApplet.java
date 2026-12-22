@@ -810,6 +810,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         }
         if (!secureSession || paceStage != 4)
             ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
+        /* FF CA (PC/SC GET UID pseudo-APDU) can carry no SM. */
+        if (buffer[ISO7816.OFFSET_CLA] == (byte)0xFF && buffer[ISO7816.OFFSET_INS] == INS_GET_DATA)
+            ISOException.throwIt(ISO7816ext.SW_INCORRECT_SM_DATA_OBJECTS);
         incrementSsc();
 
         short p = cdataOffset;
@@ -1171,7 +1174,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
 
     private short externalAuthenticateStatus() {
         /* Just a wild guess, based on genuine eOI APDU logs */
-        return selected == CommonFiles.EF_C011 ? ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED : ISO7816.SW_COMMAND_NOT_ALLOWED;
+        return selected == null ? ISO7816.SW_COMMAND_NOT_ALLOWED : ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED;
     }
 
     private byte[] pkcs15File(short fid) {
@@ -1315,7 +1318,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             target[p++] = !isContactInterface() ? (byte)0x10 : (byte)0x00;
             target[p++] = (byte)0xFF;
         } else if (fid == CommonFiles.FID_EF_CCCC) {
-            target[p++] = (byte)0xFF;
+            target[p++] = (byte)0x00;
             target[p++] = (byte)0xFF;
             target[p++] = (byte)0xFF;
         } else {
