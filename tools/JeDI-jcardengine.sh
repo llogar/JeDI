@@ -78,22 +78,25 @@ usage() {
     exit 2
 }
 
-# Print the simulator PID and return 0 if it is running; return 1 otherwise.
+# Print the PIDs of all running simulators (space-separated) and return 0 if
+# there is any; return 1 otherwise. Besides the one in the PID file, this finds
+# instances whose PID file is gone (for example after "ant clean" removed
+# build/): every process of this user running "java -jar <jcard.jar> --vsmartcard".
 # A PID file that no longer points to a running simulator is removed.
 running_pid() {
     local pid args
-    [[ -f "$pid_file" ]] || return 1
-    pid="$(cat "$pid_file")"
-    if [[ ! "$pid" =~ ^[0-9]+$ ]] || ! kill -0 "$pid" 2>/dev/null; then
-        rm -f "$pid_file"
-        return 1
+    local -a pids=()
+    if [[ -f "$pid_file" ]]; then
+        pid="$(cat "$pid_file")"
+        args=""
+        [[ "$pid" =~ ^[0-9]+$ ]] && args="$(ps -p "$pid" -o args= 2>/dev/null || true)"
+        [[ "$args" == *"$jcard_jar"* ]] || rm -f "$pid_file"
     fi
-    args="$(ps -p "$pid" -o args= 2>/dev/null || true)"
-    if [[ "$args" != *"$jcard_jar"* ]]; then
-        rm -f "$pid_file"
-        return 1
-    fi
-    printf '%s\n' "$pid"
+    while read -r pid args; do
+        [[ "$args" == *"-jar $jcard_jar --vsmartcard"* ]] && pids+=("$pid")
+    done < <(ps -u "$(id -u)" -o pid=,args=)
+    [[ "${#pids[@]}" -gt 0 ]] || return 1
+    printf '%s\n' "${pids[*]}"
 }
 
 # Return 0 if the reader reports a card.
@@ -112,19 +115,25 @@ cmd_status() {
 }
 
 cmd_stop() {
-    local pid
-    if ! pid="$(running_pid)"; then
+    local pids pid alive
+    if ! pids="$(running_pid)"; then
         echo "JeDI virtual smart card (JCardEngine) is not running."
         return 0
     fi
-    kill -TERM "$pid" 2>/dev/null || true
+    # shellcheck disable=SC2086 # pids is a space-separated list
+    kill -TERM $pids 2>/dev/null || true
     for _ in $(seq 1 50); do
-        kill -0 "$pid" 2>/dev/null || break
+        alive=""
+        for pid in $pids; do
+            kill -0 "$pid" 2>/dev/null && alive+=" $pid"
+        done
+        [[ -n "$alive" ]] || break
         sleep 0.1
     done
-    if kill -0 "$pid" 2>/dev/null; then
-        echo "JCardEngine did not stop after SIGTERM; sending SIGKILL." >&2
-        kill -KILL "$pid" 2>/dev/null || true
+    if [[ -n "$alive" ]]; then
+        echo "JCardEngine PID${alive} did not stop after SIGTERM; sending SIGKILL." >&2
+        # shellcheck disable=SC2086
+        kill -KILL $alive 2>/dev/null || true
     fi
     rm -f "$pid_file"
     # pcscd notices the card is gone only after a few seconds; wait for it,
