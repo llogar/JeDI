@@ -89,8 +89,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static final byte INS_GET_DATA = (byte)0xCA;
     private static final byte INS_MSE = (byte)0x22;
     private static final byte INS_GENERAL_AUTHENTICATE = (byte)0x86;
-    private static final byte PIN_TRIES = (byte)3;
-    private static final byte NORMAL_PIN_TRIES = (byte)6;
+    private static final byte INS_PUT_DATA = (byte)0xDA;
+    private static final byte SignPIN_TRIES = (byte)6;
+    private static final byte NormPIN_TRIES = (byte)6;
     private static final byte PUK_TRIES = (byte)10;
     private static final short[] AVAILABLE_MEMORY = new short[2];
     private static final byte PIN_LENGTH = (byte)6;
@@ -245,9 +246,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (sharedPinAuthentication == null)
             sharedPinAuthentication = JCSystem.makeTransientBooleanArray((short)3, JCSystem.CLEAR_ON_RESET);
         if (pin == null) {
-            pin = new OwnerPIN(NORMAL_PIN_TRIES, PIN_LENGTH);
+            pin = new OwnerPIN(NormPIN_TRIES, PIN_LENGTH);
             pin.update(UserData.DEFAULT_PIN, (short)0, PIN_LENGTH);
-            signaturePin = new OwnerPIN(PIN_TRIES, PIN_LENGTH);
+            signaturePin = new OwnerPIN(SignPIN_TRIES, PIN_LENGTH);
             signaturePin.update(UserData.DEFAULT_PIN, (short)0, PIN_LENGTH);
             puk = new OwnerPIN(PUK_TRIES, PUK_LENGTH);
             puk.update(UserData.DEFAULT_PUK, (short)0, PUK_LENGTH);
@@ -721,7 +722,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             handleGeneralAuthenticate(apdu, buffer);
         else if (ins == INS_GET_DATA)
             getData(apdu, buffer);
-        else if (ins == (byte)0xDA)
+        else if (ins == (byte)INS_PUT_DATA)
             putData(apdu, buffer);
         else if (ins == (byte)0x84)
             getChallenge(apdu, buffer);
@@ -773,7 +774,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             getData(apdu, buffer);
             return;
         }
-        if (ins == (byte)0xDA) {
+        if (ins == (byte)INS_PUT_DATA) {
             putData(apdu, buffer);
             return;
         }

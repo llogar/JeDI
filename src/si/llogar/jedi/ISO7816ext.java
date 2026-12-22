@@ -26,6 +26,7 @@ final class ISO7816ext {
     static final short SW_INCOMPATIBLE_FILE_STRUCTURE = 0x6981;
     static final short SW_AUTHENTICATION_METHOD_BLOCKED = 0x6983;
     static final short SW_REFERENCE_DATA_INVALIDATED = 0x6984;
+    static final short SW_INCORRECT_SM_DATA_OBJECTS = (short)0x6988;
 
     static short _SW_VERIFICATION_FAILED(byte tries) {
         return (short)(SW_VERIFICATION_FAILED + tries);
