@@ -65,6 +65,9 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     private static final short FID_NormPIN = (short)0x0005;
     private static final byte  REF_PUK = (byte)0x06;
     private static final short FID_PUK = (short)0x0006;
+    /* pinUnblockAuthorized: PINs reset with the PUK, whose new value may be set without the old one (CHANGE REFERENCE DATA P1 01) */
+    private static final byte UNBLOCKED_SignPIN = (byte)0x01;
+    private static final byte UNBLOCKED_NormPIN = (byte)0x02;
     private static final short FID_SIGNING_KEY = (short)0x0104;
     /* AID30 and AID31 are mutually selected applet instances of this package.
      * Share their CLEAR_ON_DESELECT scratch space so the second instance does
@@ -1692,6 +1695,14 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         /* PIN validation is card-wide and survives AID changes. */
     }
 
+    private static byte unblockedBit(byte reference) {
+        if (reference == REF_SignPIN)
+            return UNBLOCKED_SignPIN;
+        if (reference == REF_NormPIN)
+            return UNBLOCKED_NormPIN;
+        return (byte)0;
+    }
+
     private OwnerPIN userPin(byte reference) {
         if (reference == REF_SignPIN)
             return signaturePin;
@@ -1719,11 +1730,11 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             if (length != PIN_LENGTH)
                 return ISO7816.SW_WRONG_LENGTH;
             boolean authenticated = pinAuthenticated(reference);
-            if (!authenticated && pinUnblockAuthorized != reference)
+            if (!authenticated && (pinUnblockAuthorized & unblockedBit(reference)) == 0)
                 return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
             target.update(data, offset, PIN_LENGTH);
             setPinAuthenticated(reference, false);
-            pinUnblockAuthorized = (byte)0;
+            pinUnblockAuthorized = (byte)(pinUnblockAuthorized & ~unblockedBit(reference));
             return ISO7816.SW_NO_ERROR;
         }
 
@@ -1734,7 +1745,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
                 return ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
             target.update(data, (short)(offset + PIN_LENGTH), PIN_LENGTH);
             setPinAuthenticated(reference, false);
-            pinUnblockAuthorized = (byte)0;
+            pinUnblockAuthorized = (byte)(pinUnblockAuthorized & ~unblockedBit(reference));
             return ISO7816.SW_NO_ERROR;
         }
         return ISO7816.SW_INCORRECT_P1P2;
@@ -1763,8 +1774,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
         target.resetAndUnblock();
         setPinAuthenticated(REF_PUK, false);
-        setPinAuthenticated(REF_NormPIN, false);
-        pinUnblockAuthorized = reference;
+        setPinAuthenticated(reference, false);
+        pinUnblockAuthorized = (byte)(pinUnblockAuthorized | unblockedBit(reference));
         return ISO7816.SW_NO_ERROR;
     }
 
