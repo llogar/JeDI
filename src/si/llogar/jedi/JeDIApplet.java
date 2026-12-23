@@ -1180,6 +1180,14 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
     }
 
     private byte[] pkcs15File(short fid) {
+        /* A0000002471001 (the eMRTD instance, or the eMRTD view selected by
+         * name in another instance) */
+        if (mrtdInstance || mrtdView) {
+            if (fid == eMRTD.FID_DG1)
+                return eMRTD.EF_DG1;
+            if (fid == eMRTD.FID_DG11)
+                return eMRTD.EF_DG11;
+        }
         if (pinlessView()) {
             if (fid == CommonFiles.FID_EF_ODF)
                 return PrijavaBrezPINa.EF_ODF;
