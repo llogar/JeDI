@@ -27,9 +27,9 @@ Paket `E828BD080F` vsebuje en aplet, ki se namesti trikrat:
 |---|---|---|
 | `E828BD080F014E585030` | Podpis in prijava | prijava (visoka raven) z Norm PIN, podpis s Sig PIN |
 | `E828BD080F014E585031` | Prijava brez PIN-a | prijava (nizka raven) brez PIN |
-| `A0000002471001` | eMRTD | samo nastavek, ki (zaenkrat) ne dela nič |
+| `A0000002471001` | eMRTD | EF.CardAccess, PACE ter DG1 (MRZ) in DG11 (ime imetnika) |
 
-Norm PIN in PUK sta skupna obema E8... instancama. Sig PIN je treba vnesti pred vsakim podpisom.
+Norm PIN in PUK sta skupna vsem trem instancam. Sig PIN je treba vnesti pred vsakim podpisom.
 
 ## Prevajanje
 
@@ -75,16 +75,17 @@ Zgornji parametri nastavijo testne vrednosti:
 | Norm PIN in Sig PIN | `123456` |
 | PUK | `9876543210` |
 
-Za druge vrednosti zamenjajte zadnjih 22 bajtov parametrov: CAN (6 števk), PIN (6 števk) in PUK (10 števk), zapisane kot ASCII v šestnajstiški obliki. Pri obeh instancah uporabite enake vrednosti.
+Za druge vrednosti zamenjajte zadnjih 22 bajtov parametrov: CAN (6 števk), PIN (6 števk) in PUK (10 števk), zapisane kot ASCII v šestnajstiški obliki. Pri vseh treh instancah uporabite enake vrednosti.
 
-Aplet skupaj z obema instancama odstranite z:
+Aplet skupaj z vsemi tremi instancami odstranite z:
 
 ```sh
 java -jar gp.jar --force --delete E828BD080F
 ```
-## Uporaba z IDProtect client-om
 
-Uradno medprogramje za eOI, IDProtect client (za Windows) kartico z JeDI prepozna kot pravo. Le oba korenska CA certifikata je potrebno namestiti ročno, saj jih klient ne prebere in namesti s kartice ampak originalna verjetno prebere s spleta.
+## Uporaba z uradnim medprogramjem (IDProtect client, eOsebna)
+
+Uradno medprogramje za eOI, IDProtect client (za Windows) in eOsebna za Android kartico z JeDI prepoznata kot pravo. Le na Windows je oba korenska CA certifikata potrebno namestiti ročno, saj jih klient ne prebere in namesti s kartice ampak originalna verjetno prebere s spleta.
 
 **Ker se lažna potrdila le malo razlikujejo od pravih in jih je zato težko ločiti, odsvetujem uporabo oziroma namestitev na računalniku, ki je namenjen delu.**
 
@@ -133,11 +134,14 @@ echo "12345678" | openssl dgst -sha256 -verify pubkey.der -signature signature.d
 - `src/si/llogar/jedi/PrijavaBrezPINa*.java` – testni ključ, certifikati in datoteke PKCS#15 aplikacije »Prijava brez PIN-a«
 - `src/si/llogar/jedi/CommonFiles.java` – datoteke in oznake datotek (FID), skupne obema aplikacijama
 - `src/si/llogar/jedi/CardData.java` – datoteke na ravni kartice (EF.CardAccess, EF.DIR in EF.CAN)
+- `src/si/llogar/jedi/eMRTD.java` – podatkovni skupini DG1 in DG11 aplikacije eMRTD
+- `src/si/llogar/jedi/PinSharing.java` – vmesnik za skupno rabo Norm PIN in PUK med instancami
 - `src/si/llogar/jedi/UserData.java` – privzete vrednosti PIN, PUK in CAN
 - `src/si/llogar/jedi/CurveData.java`, `src/si/llogar/jedi/PaceCurveData.java` – parametri krivulj
 - `src/si/llogar/jedi/ISO7816ext.java` – dodatne statusne besede ISO 7816
 - `tools/verify-cap.sh` – preverjanje datoteke CAP
 - `tools/JeDI-vsmartcard.sh` - zažene ali ustavi navidezno kartico in čitalnik
+- `tools/JeDI-jcardengine.sh` - enako s simulatorjem jcardengine (`start [T=1|T=CL]`, `stop`, `restart`, `reset`, `connect-secondary`, `edit`)
 - `tools/build_JeDI.sh` - enovrstičnica (oneliner), ki ustvari okolje, prevede aplikacijo in zažene nekaj testov (glej [Wiki](https://github.com/llogar/JeDI/wiki/JeDI-Wiki))
 - `tools/install-params.sh` - ustvari hex zapis, ki vsebuje CAN, PIN in PUK
 - `build.xml` – prevajanje z Ant
