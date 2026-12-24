@@ -620,6 +620,10 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         return verifyLocalPin(reference, data, offset, length);
     }
 
+    private boolean isPinBlocked(OwnerPIN pin) {
+        return pin.getTriesRemaining() == 0;
+    }
+
     private short verifyLocalPin(byte reference, byte[] data, short offset, short length) {
         if ((reference != REF_SignPIN && reference != REF_NormPIN && reference != REF_PUK) || length != (reference == REF_PUK ? PUK_LENGTH : PIN_LENGTH))
             return ISO7816.SW_WRONG_LENGTH;
@@ -628,7 +632,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
         if (!target.check(data, offset, (byte)length)) {
             setPinAuthenticated(reference, false);
-            return ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
+            return isPinBlocked(target) ? ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED : ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
         }
         setPinAuthenticated(reference, true);
         return ISO7816.SW_NO_ERROR;
@@ -1583,12 +1587,12 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             OwnerPIN local = reference == REF_SignPIN ? signaturePin : (reference == REF_PUK ? puk : pin);
             if (local == null)
                 return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
-            return ISO7816ext._SW_VERIFICATION_FAILED(local.getTriesRemaining());
+            return isPinBlocked(local) ? ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED : ISO7816ext._SW_VERIFICATION_FAILED(local.getTriesRemaining());
         }
         OwnerPIN target = reference == REF_SignPIN ? signaturePin : (reference == REF_PUK ? puk : pin);
         if (target == null)
             return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
-        return ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
+        return isPinBlocked(target) ? ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED : ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
     }
 
     private short verifyPinValue(byte reference, byte[] data, short offset, short length) {
@@ -1623,7 +1627,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         OwnerPIN target = reference == REF_SignPIN ? signaturePin : (reference == REF_PUK ? puk : pin);
         if (!target.check(data, offset, (byte)expected)) {
             setPinAuthenticated(reference, false);
-            return ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
+            return isPinBlocked(target) ? ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED : ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
         }
         setPinAuthenticated(reference, true);
         return ISO7816.SW_NO_ERROR;
@@ -1688,7 +1692,7 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         OwnerPIN target = reference == REF_SignPIN ? signaturePin : (reference == REF_PUK ? puk : pin);
         if (target == null)
             return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
-        return ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
+        return isPinBlocked(target) ? ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED : ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
     }
 
     public void clearClientSession() {
@@ -1741,6 +1745,8 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
         if (p1 == (byte)0x00) {
             if (length != (short)(PIN_LENGTH * 2))
                 return ISO7816.SW_WRONG_LENGTH;
+            if (isPinBlocked(target))
+                return ISO7816ext.SW_AUTHENTICATION_METHOD_BLOCKED;
             if (!target.check(data, offset, PIN_LENGTH))
                 return ISO7816ext._SW_VERIFICATION_FAILED(target.getTriesRemaining());
             target.update(data, (short)(offset + PIN_LENGTH), PIN_LENGTH);
