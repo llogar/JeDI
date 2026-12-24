@@ -1734,10 +1734,19 @@ public class JeDIApplet extends Applet implements ExtendedLength, PinSharing {
             if (length != PIN_LENGTH)
                 return ISO7816.SW_WRONG_LENGTH;
             boolean authenticated = pinAuthenticated(reference);
-            if (!authenticated && (pinUnblockAuthorized & unblockedBit(reference)) == 0)
+            boolean unblocked = (pinUnblockAuthorized & unblockedBit(reference)) != 0;
+            /* A verified PUK also allows a new PIN without the old one (the
+             * eOsebna app does VERIFY PUK, then 24 01 for a PIN that is not
+             * blocked, without RESET RETRY COUNTER). */
+            boolean pukVerified = pinAuthenticated(REF_PUK);
+            if (!authenticated && !unblocked && !pukVerified)
                 return ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED;
             target.update(data, offset, PIN_LENGTH);
-            setPinAuthenticated(reference, false);
+            setPinAuthenticated(reference, true);
+            /* The PUK verification is used up only if it was what allowed
+             * the change, as with RESET RETRY COUNTER. */
+            if (!authenticated && !unblocked)
+                setPinAuthenticated(REF_PUK, false);
             pinUnblockAuthorized = (byte)(pinUnblockAuthorized & ~unblockedBit(reference));
             return ISO7816.SW_NO_ERROR;
         }
